@@ -102,7 +102,7 @@ jobs:
       ARTIFACTS_DIR: ./artifacts/hoodi/
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
@@ -113,7 +113,7 @@ jobs:
           cache: "yarn"
 
       - name: Checkout community-staking-module
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: lidofinance/community-staking-module
           path: community-staking-module
@@ -246,7 +246,7 @@ jobs:
       PINATA_API_SECRET: ${{ secrets.QA_PINATA_API_SECRET }}
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
@@ -257,7 +257,7 @@ jobs:
           cache: "yarn"
 
       - name: Checkout community-staking-module
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: lidofinance/community-staking-module
           path: community-staking-module
