@@ -2,14 +2,14 @@ import { Text } from '@lidofinance/lido-ui';
 import { FC } from 'react';
 import { useWatch } from 'react-hook-form';
 import { FormTitle, Stack } from 'shared/components';
-import { CLUSTER_SIZE, type DvtApplyFormInputType } from '../context';
+import { CLUSTER_SIZE, type IdvtcApplyFormInputType } from '../context';
 import { ProgressBar, ProgressBarFill, ProgressBarTrack } from '../styles';
 import { ClusterMemberItem } from './cluster-member-item';
 
 export const ClusterMembers: FC = () => {
-  const clusterMembers = useWatch<DvtApplyFormInputType>({
+  const clusterMembers = useWatch<IdvtcApplyFormInputType>({
     name: 'clusterMembers',
-  }) as DvtApplyFormInputType['clusterMembers'];
+  }) as IdvtcApplyFormInputType['clusterMembers'];
 
   const verifiedCount = clusterMembers?.filter((m) => m.verified).length ?? 0;
 

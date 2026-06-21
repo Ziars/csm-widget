@@ -1,16 +1,16 @@
 import { FC } from 'react';
 import { useWatch } from 'react-hook-form';
 import { SubmitButtonHookForm } from 'shared/hook-form/controls';
-import { CLUSTER_SIZE, type DvtApplyFormInputType } from '../context';
+import { CLUSTER_SIZE, type IdvtcApplyFormInputType } from '../context';
 
 export const SubmitButton: FC = () => {
-  const confirmed = useWatch<DvtApplyFormInputType, 'confirmed'>({
+  const confirmed = useWatch<IdvtcApplyFormInputType, 'confirmed'>({
     name: 'confirmed',
   });
-  const discordLink = useWatch<DvtApplyFormInputType, 'discordLink'>({
+  const discordLink = useWatch<IdvtcApplyFormInputType, 'discordLink'>({
     name: 'discordLink',
   });
-  const clusterMembers = useWatch<DvtApplyFormInputType, 'clusterMembers'>({
+  const clusterMembers = useWatch<IdvtcApplyFormInputType, 'clusterMembers'>({
     name: 'clusterMembers',
   });
 

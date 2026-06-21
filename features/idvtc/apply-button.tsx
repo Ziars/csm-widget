@@ -5,7 +5,7 @@ import { useNodeOperatorId } from 'modules/web3';
 import { FC } from 'react';
 import { getOperatorTypeQuery } from 'shared/hooks';
 import { LocalLink } from 'shared/navigate';
-import { DvtFormStatus, DvtTypeStatus, useDvtState } from './shared';
+import { IdvtcFormStatus, IdvtcTypeStatus, useIdvtcState } from './shared';
 
 type ButtonState = {
   text: string;
@@ -15,8 +15,8 @@ type ButtonState = {
 };
 
 const getButtonState = (
-  typeStatus: DvtTypeStatus,
-  status: DvtFormStatus | undefined,
+  typeStatus: IdvtcTypeStatus,
+  status: IdvtcFormStatus | undefined,
   hasOperator: boolean,
 ): ButtonState => {
   if (typeStatus === 'CLAIMED') {
@@ -65,8 +65,8 @@ type Props = {
   size?: ButtonProps['size'];
 };
 
-export const DvtApplyButton: FC<Props> = ({ size }) => {
-  const { typeStatus, data } = useDvtState();
+export const IdvtcApplyButton: FC<Props> = ({ size }) => {
+  const { typeStatus, data } = useIdvtcState();
   const nodeOperatorId = useNodeOperatorId();
   const { text, variant, href, query } = getButtonState(
     typeStatus,

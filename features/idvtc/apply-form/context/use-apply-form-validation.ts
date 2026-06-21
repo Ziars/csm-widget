@@ -6,7 +6,10 @@ import {
 import { isAddress, isAddressEqual, isHex } from 'viem';
 import { useApplyFormData } from './apply-data-provider';
 import { CLUSTER_SIZE } from './consts';
-import type { DvtApplyFormInputType, DvtApplyFormNetworkData } from './types';
+import type {
+  IdvtcApplyFormInputType,
+  IdvtcApplyFormNetworkData,
+} from './types';
 import { useRawVerifyMessage } from './use-verify-message';
 import { useValidateIcsProof } from './use-validate-ics-proof';
 
@@ -17,7 +20,7 @@ export const useApplyFormValidation = () => {
   const verifyMessage = useRawVerifyMessage(mainAddress);
   const validateIcsProof = useValidateIcsProof();
 
-  return useFormValidation<DvtApplyFormInputType, DvtApplyFormNetworkData>(
+  return useFormValidation<IdvtcApplyFormInputType, IdvtcApplyFormNetworkData>(
     'clusterMembers',
     async (
       { clusterMembers, discordLink, confirmed },

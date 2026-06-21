@@ -1,4 +1,8 @@
-import { DvtApplyDto, DvtResponseDto, useDvtState } from 'features/dvt/shared';
+import {
+  IdvtcApplyDto,
+  IdvtcResponseDto,
+  useIdvtcState,
+} from 'features/idvtc/shared';
 import {
   endpoints,
   isAuthError,
@@ -11,37 +15,52 @@ import type {
   FlowResolver,
 } from 'shared/hook-form/form-controller';
 import { applyApiFieldErrors } from 'shared/hook-form';
-import type { DvtApplyFormInputType, DvtApplyFormNetworkData } from './types';
+import { CLUSTER_SIZE } from './consts';
+import type {
+  IdvtcApplyFormInputType,
+  IdvtcApplyFormNetworkData,
+} from './types';
 import { useModalStages } from './use-modal-stages';
 
 export type ApplyFlow = { action: 'submit' } & Executable;
 
 const transformFormDataToApiPayload = (
-  form: DvtApplyFormInputType,
-  data: DvtApplyFormNetworkData,
-): DvtApplyDto => ({
-  mainAddress: data.mainAddress,
-  discordLink: form.discordLink,
-  telegramUsername: form.telegramUsername || undefined,
-  clusterMembers: form.clusterMembers.map(
-    ({ address, signature, discordHandle, telegramUsername }) => ({
+  form: IdvtcApplyFormInputType,
+  data: IdvtcApplyFormNetworkData,
+): IdvtcApplyDto => {
+  // The form always carries exactly CLUSTER_SIZE (4) members (enforced by
+  // validation + the submit button gate). Build the fixed 4-tuple the
+  // generated `IdvtcApplyDto` expects.
+  const clusterMembers = form.clusterMembers
+    .slice(0, CLUSTER_SIZE)
+    .map(({ address, signature, discordHandle, telegramUsername }) => ({
       address,
       signature,
       discordHandle: discordHandle || undefined,
       telegramUsername: telegramUsername || undefined,
-    }),
-  ),
-});
+    })) as IdvtcApplyDto['clusterMembers'];
+
+  return {
+    mainAddress: data.mainAddress,
+    discordLink: form.discordLink,
+    telegramUsername: form.telegramUsername || undefined,
+    clusterMembers,
+  };
+};
 
 export const useApplyFlowResolver = (
   clearPersistedForm?: () => void,
-): FlowResolver<DvtApplyFormInputType, DvtApplyFormNetworkData, ApplyFlow> => {
+): FlowResolver<
+  IdvtcApplyFormInputType,
+  IdvtcApplyFormNetworkData,
+  ApplyFlow
+> => {
   const { txModalStages: stages } = useModalStages();
-  const { reset } = useDvtState();
-  const { setError, getValues } = useFormContext<DvtApplyFormInputType>();
-  const mutation = useSurveysMutation<DvtResponseDto, DvtApplyDto>(
-    endpoints.dvtApply,
-    { mutationKey: ['dvt-apply'] },
+  const { reset } = useIdvtcState();
+  const { setError, getValues } = useFormContext<IdvtcApplyFormInputType>();
+  const mutation = useSurveysMutation<IdvtcResponseDto, IdvtcApplyDto>(
+    endpoints.idvtcApply,
+    { mutationKey: ['idvtc-apply'] },
   );
 
   return useCallback(

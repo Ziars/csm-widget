@@ -6,7 +6,7 @@ import {
   useFormDefaultValues,
 } from 'shared/hook-form/form-controller';
 import { CLUSTER_SIZE } from './consts';
-import type { ClusterMember, DvtApplyFormInputType } from './types';
+import type { ClusterMember, IdvtcApplyFormInputType } from './types';
 import { useApplyFormData } from './apply-data-provider';
 import { useApplyFlowResolver } from './use-apply-flow';
 import { useApplyFormValidation } from './use-apply-form-validation';
@@ -27,7 +27,7 @@ export const ApplyFormProvider: FC<PropsWithChildren> = ({ children }) => {
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
 
   const defaultValues = useFormDefaultValues(() => {
-    const emptyDefaults: DvtApplyFormInputType = {
+    const emptyDefaults: IdvtcApplyFormInputType = {
       clusterMembers: createEmptyMembers(),
       discordLink: '',
       telegramUsername: '',
@@ -46,7 +46,7 @@ export const ApplyFormProvider: FC<PropsWithChildren> = ({ children }) => {
     };
   });
 
-  const formObject = useForm<DvtApplyFormInputType>({
+  const formObject = useForm<IdvtcApplyFormInputType>({
     defaultValues,
     resolver,
     mode: 'onChange',
@@ -59,7 +59,7 @@ export const ApplyFormProvider: FC<PropsWithChildren> = ({ children }) => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       timeoutRef.current = setTimeout(() => {
         const { confirmed: _, ...toPersist } = values;
-        save(toPersist as Partial<DvtApplyFormInputType>);
+        save(toPersist as Partial<IdvtcApplyFormInputType>);
       }, 1000);
     });
     return () => {

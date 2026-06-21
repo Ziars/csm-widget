@@ -7,14 +7,14 @@ import { Connect } from 'shared/wallet';
 import { ApplyForm } from './apply-form';
 import { FormStatus } from './form-status/form-status';
 import { ProofStatus } from './form-status/proof-status';
-import { DvtProviders, useDvtState } from './shared';
+import { IdvtcProviders, useIdvtcState } from './shared';
 import { SiweSignIn } from './siwe-sign-in/siwe-sign-in';
 
-const DvtApplyContent: FC = () => {
+const IdvtcApplyContent: FC = () => {
   const { isAccountActive } = useDappStatus();
   const { token } = useSiweAuth();
   const { typeStatus, data, isPending, isTypePending, applyMode, reset } =
-    useDvtState();
+    useIdvtcState();
 
   if (!isAccountActive) {
     return (
@@ -69,10 +69,10 @@ const DvtApplyContent: FC = () => {
   return <ApplyForm />;
 };
 
-export const DvtApply: FC = () => (
+export const IdvtcApply: FC = () => (
   <NoSSRWrapper>
-    <DvtProviders>
-      <DvtApplyContent />
-    </DvtProviders>
+    <IdvtcProviders>
+      <IdvtcApplyContent />
+    </IdvtcProviders>
   </NoSSRWrapper>
 );

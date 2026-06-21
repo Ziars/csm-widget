@@ -3,10 +3,10 @@ import { Button, Text } from '@lidofinance/lido-ui';
 import { PATH } from 'consts';
 import {
   DVT_ASSESSED_DATE,
-  DvtCommentsDto,
-  DvtFormStatus,
-  DvtTypeStatus,
-} from 'features/dvt/shared';
+  IdvtcCommentsDto,
+  IdvtcFormStatus,
+  IdvtcTypeStatus,
+} from 'features/idvtc/shared';
 import {
   NodeOperatorOwner,
   useDappStatus,
@@ -21,14 +21,14 @@ import { isAddressEqual } from 'viem';
 import { ScoreChip } from './score-chip';
 
 type StatusHeaderProps = {
-  typeStatus: DvtTypeStatus;
-  status?: DvtFormStatus;
-  comments?: DvtCommentsDto;
+  typeStatus: IdvtcTypeStatus;
+  status?: IdvtcFormStatus;
+  comments?: IdvtcCommentsDto;
 };
 
 const getStatus = (
-  status: DvtFormStatus | undefined,
-  typeStatus: DvtTypeStatus,
+  status: IdvtcFormStatus | undefined,
+  typeStatus: IdvtcTypeStatus,
 ) => {
   switch (status) {
     case 'APPROVED':
@@ -46,7 +46,7 @@ const getStatus = (
   }
 };
 
-const getProofStatus = (typeStatus: DvtTypeStatus) => {
+const getProofStatus = (typeStatus: IdvtcTypeStatus) => {
   switch (typeStatus) {
     case 'CLAIMED':
       return <ScoreChip type="default">Claimed</ScoreChip>;
@@ -60,9 +60,9 @@ const getProofStatus = (typeStatus: DvtTypeStatus) => {
 };
 
 const useHint = (
-  status: DvtFormStatus | undefined,
-  typeStatus: DvtTypeStatus,
-  comments: DvtCommentsDto | undefined,
+  status: IdvtcFormStatus | undefined,
+  typeStatus: IdvtcTypeStatus,
+  comments: IdvtcCommentsDto | undefined,
   owner: NodeOperatorOwner | undefined,
   nodeOperatorId: NodeOperatorId | undefined,
 ) => {

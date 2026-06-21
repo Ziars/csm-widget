@@ -1,6 +1,6 @@
 import type { OperatorKey } from '../api/types';
 
-// Authed paths (`auth/...`, `ics/status`, `dvt/status`, `delegates/my`) are
+// Authed paths (`auth/...`, `ics/status`, `idvtc/status`, `delegates/my`) are
 // namespaced by wallet address so logout / account switch invalidates the
 // cache without keying on the rotating access token.
 export const surveysKeys = {

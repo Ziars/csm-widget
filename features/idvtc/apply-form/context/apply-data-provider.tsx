@@ -7,9 +7,9 @@ import {
   NetworkData,
   useFormData,
 } from 'shared/hook-form/form-controller';
-import type { DvtApplyFormNetworkData } from './types';
+import type { IdvtcApplyFormNetworkData } from './types';
 
-const useApplyFormNetworkData: NetworkData<DvtApplyFormNetworkData> = () => {
+const useApplyFormNetworkData: NetworkData<IdvtcApplyFormNetworkData> = () => {
   const { address } = useDappStatus();
 
   const queryClient = useQueryClient();
@@ -21,13 +21,13 @@ const useApplyFormNetworkData: NetworkData<DvtApplyFormNetworkData> = () => {
   return {
     data: {
       mainAddress: address,
-    } as DvtApplyFormNetworkData,
+    } as IdvtcApplyFormNetworkData,
     isPending: false,
     revalidate,
   };
 };
 
-export const useApplyFormData = useFormData<DvtApplyFormNetworkData>;
+export const useApplyFormData = useFormData<IdvtcApplyFormNetworkData>;
 
 export const ApplyDataProvider: FC<PropsWithChildren> = ({ children }) => {
   const networkData = useApplyFormNetworkData();

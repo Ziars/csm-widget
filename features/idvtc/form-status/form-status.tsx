@@ -1,13 +1,13 @@
 import { Block, Button, Divider } from '@lidofinance/lido-ui';
 import { FC, useCallback } from 'react';
 import { Stack } from 'shared/components';
-import { DvtTypeStatus } from '../shared';
-import { DvtResponseDto } from '../shared/types';
+import { IdvtcTypeStatus } from '../shared';
+import { IdvtcResponseDto } from '../shared/types';
 import { Application, StatusHeader } from './components';
 
 type FormStatusProps = {
-  data: DvtResponseDto;
-  typeStatus: DvtTypeStatus;
+  data: IdvtcResponseDto;
+  typeStatus: IdvtcTypeStatus;
   reset: () => void;
 };
 

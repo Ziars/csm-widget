@@ -1,13 +1,16 @@
 import { Divider, Input, Text } from '@lidofinance/lido-ui';
 import { parseISO } from 'date-fns';
-import { DvtResponseDto } from 'features/dvt/shared';
+import { IdvtcResponseDto } from 'features/idvtc/shared';
 import { FC } from 'react';
 import { Address, InputAddress, Stack } from 'shared/components';
 import { VerifiedChip } from 'shared/components/input-address/verified-chip';
 import { formatDate } from 'utils';
 import { AccordionStyle, WrapperStyle } from '../styles';
 
-type ApplicationProps = Pick<DvtResponseDto, 'comments' | 'form' | 'createdAt'>;
+type ApplicationProps = Pick<
+  IdvtcResponseDto,
+  'comments' | 'form' | 'createdAt'
+>;
 
 export const Application: FC<ApplicationProps> = ({
   comments,

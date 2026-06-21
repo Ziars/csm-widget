@@ -1,7 +1,7 @@
 import { OPERATOR_TYPE } from '@lidofinance/lido-csm-sdk';
 import { FAQ_OPERATOR_TYPE } from 'faq';
-import { DvtApplyButton } from 'features/dvt/apply-button';
-import { DvtProviders } from 'features/dvt/shared';
+import { IdvtcApplyButton } from 'features/idvtc/apply-button';
+import { IdvtcProviders } from 'features/idvtc/shared';
 import { FC } from 'react';
 import { Faq, TypeBackButton } from 'shared/components';
 import { Layout } from 'shared/layout';
@@ -16,12 +16,12 @@ export const IdvtcParametersPage: FC = () => (
     mainPrefix={<TypeBackButton />}
   >
     <DvtPageSwitcher />
-    <DvtProviders>
+    <IdvtcProviders>
       <SingleTypeParameters
         type={OPERATOR_TYPE.CSM_IDVTC}
-        action={<DvtApplyButton size="sm" />}
+        action={<IdvtcApplyButton size="sm" />}
       />
-    </DvtProviders>
+    </IdvtcProviders>
     <Faq items={FAQ_OPERATOR_TYPE} />
   </Layout>
 );

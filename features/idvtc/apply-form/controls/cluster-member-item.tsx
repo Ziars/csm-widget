@@ -25,7 +25,7 @@ import { isAddress, isHex } from 'viem';
 import {
   useClusterMemberMessage,
   useVerifyMessage,
-  type DvtApplyFormInputType,
+  type IdvtcApplyFormInputType,
 } from '../context';
 import { ClusterMemberCard } from '../styles';
 
@@ -34,16 +34,16 @@ type ClusterMemberItemProps = {
 };
 
 export const ClusterMemberItem: FC<ClusterMemberItemProps> = ({ index }) => {
-  const watchedAddress = useWatch<DvtApplyFormInputType>({
+  const watchedAddress = useWatch<IdvtcApplyFormInputType>({
     name: `clusterMembers.${index}.address` as const,
   }) as string;
 
-  const verified = useWatch<DvtApplyFormInputType>({
+  const verified = useWatch<IdvtcApplyFormInputType>({
     name: `clusterMembers.${index}.verified` as const,
   });
 
   const { getValues, setError, clearErrors, setValue } =
-    useFormContext<DvtApplyFormInputType>();
+    useFormContext<IdvtcApplyFormInputType>();
 
   const message = useClusterMemberMessage(watchedAddress);
 

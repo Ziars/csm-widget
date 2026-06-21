@@ -15,30 +15,30 @@ import {
   useState,
 } from 'react';
 import invariant from 'tiny-invariant';
-import { DvtResponseDto } from './types';
+import { IdvtcResponseDto } from './types';
 
-export type DvtTypeStatus = 'PENDING' | 'ISSUED' | 'OWNER_ISSUED' | 'CLAIMED';
+export type IdvtcTypeStatus = 'PENDING' | 'ISSUED' | 'OWNER_ISSUED' | 'CLAIMED';
 
-type DvtStateContextType = {
-  typeStatus: DvtTypeStatus;
-  data?: DvtResponseDto;
+type IdvtcStateContextType = {
+  typeStatus: IdvtcTypeStatus;
+  data?: IdvtcResponseDto;
   isPending: boolean;
   isTypePending: boolean;
   applyMode: boolean;
   reset: (value?: boolean) => void;
 };
 
-const DvtStateContext = createContext<DvtStateContextType>(
-  {} as DvtStateContextType,
+const IdvtcStateContext = createContext<IdvtcStateContextType>(
+  {} as IdvtcStateContextType,
 );
 
-export const useDvtState = () => {
-  const context = useContext(DvtStateContext);
-  invariant(context, 'Attempt to use `useDvtState` outside of provider');
+export const useIdvtcState = () => {
+  const context = useContext(IdvtcStateContext);
+  invariant(context, 'Attempt to use `useIdvtcState` outside of provider');
   return context;
 };
 
-export const DvtStateProvider: FC<PropsWithChildren> = ({ children }) => {
+export const IdvtcStateProvider: FC<PropsWithChildren> = ({ children }) => {
   const operatorId = useNodeOperatorId();
   const { data: operatorType } = useOperatorType(operatorId);
   const { data: owner } = useOperatorOwner(operatorId);
@@ -47,14 +47,14 @@ export const DvtStateProvider: FC<PropsWithChildren> = ({ children }) => {
   const { data: ownerProofData, isPending: isOwnerTypePending } = useIdvtcProof(
     owner?.address,
   );
-  const { data, isPending } = useSurveysQuery<DvtResponseDto>(
-    endpoints.dvtStatus,
+  const { data, isPending } = useSurveysQuery<IdvtcResponseDto>(
+    endpoints.idvtcStatus,
   );
 
   const [manualReset, setManualReset] = useState(false);
   const applyMode = useMemo(() => manualReset || !data, [data, manualReset]);
 
-  const typeStatus: DvtTypeStatus = useMemo(() => {
+  const typeStatus: IdvtcTypeStatus = useMemo(() => {
     if (operatorType === OPERATOR_TYPE.CSM_IDVTC || proofData?.isConsumed)
       return 'CLAIMED';
     if (proofData?.proof) return 'ISSUED';
@@ -67,7 +67,7 @@ export const DvtStateProvider: FC<PropsWithChildren> = ({ children }) => {
     proofData?.proof,
   ]);
 
-  const value: DvtStateContextType = useMemo(
+  const value: IdvtcStateContextType = useMemo(
     () => ({
       typeStatus,
       data,
@@ -88,8 +88,8 @@ export const DvtStateProvider: FC<PropsWithChildren> = ({ children }) => {
   );
 
   return (
-    <DvtStateContext.Provider value={value}>
+    <IdvtcStateContext.Provider value={value}>
       {children}
-    </DvtStateContext.Provider>
+    </IdvtcStateContext.Provider>
   );
 };

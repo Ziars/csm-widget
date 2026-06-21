@@ -21,6 +21,6 @@ export const endpoints = {
 
   icsStatus: 'ics/status',
   icsApply: 'ics/apply',
-  dvtStatus: 'dvt/status',
-  dvtApply: 'dvt/apply',
+  idvtcStatus: 'idvtc/status',
+  idvtcApply: 'idvtc/apply',
 } as const;

@@ -10,10 +10,10 @@ import {
   Introduction,
   RequirementsCriteria,
 } from './description';
-import { DvtApplyButton } from './apply-button';
-import { DvtProviders } from './shared';
+import { IdvtcApplyButton } from './apply-button';
+import { IdvtcProviders } from './shared';
 
-export const DvtDescriptionPage: FC = () => (
+export const IdvtcDescriptionPage: FC = () => (
   <Layout
     title="Apply for Identified DVT Cluster"
     subtitle="Get verified as an Independent DVT Cluster"
@@ -21,14 +21,14 @@ export const DvtDescriptionPage: FC = () => (
     mainPrefix={<TypeBackButton />}
   >
     <DvtPageSwitcher />
-    <DvtProviders>
+    <IdvtcProviders>
       <BlockStyle>
         <Introduction />
         <RequirementsCriteria />
         <ApplicationFlow />
-        <DvtApplyButton />
+        <IdvtcApplyButton />
       </BlockStyle>
-    </DvtProviders>
+    </IdvtcProviders>
     <Faq items={FAQ_OPERATOR_TYPE} />
   </Layout>
 );

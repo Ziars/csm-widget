@@ -8,13 +8,13 @@ export type ClusterMember = {
   telegramUsername?: string;
 };
 
-export type DvtApplyFormInputType = {
+export type IdvtcApplyFormInputType = {
   clusterMembers: ClusterMember[];
   discordLink: string;
   telegramUsername: string;
   confirmed: boolean;
 };
 
-export type DvtApplyFormNetworkData = {
+export type IdvtcApplyFormNetworkData = {
   mainAddress: Address;
 };
