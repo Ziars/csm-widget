@@ -3,6 +3,9 @@
 /.pnp
 /lido-csm-sdk
 
+# generated (hey-api openapi-ts types)
+/modules/surveys-sdk/generated
+
 # testing
 /coverage
 

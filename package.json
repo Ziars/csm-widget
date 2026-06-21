@@ -19,7 +19,9 @@
     "test:setup:fork": "./tests/scripts/install_foundry.sh",
     "test:cm:e2e": "playwright test --config=./tests/cm-widget/playwright.config.ts",
     "test:csm:e2e": "playwright test --config=./tests/csm-widget/playwright.config.ts",
-    "test:ui": "playwright test --ui"
+    "test:ui": "playwright test --ui",
+    "survey:codegen": "openapi-ts",
+    "survey:openapi:pull": "curl -fsSL \"${SURVEYS_OPENAPI_URL:-http://localhost:3003/api-json}\" -o modules/surveys-sdk/openapi/survey-api.json.tmp && mv modules/surveys-sdk/openapi/survey-api.json.tmp modules/surveys-sdk/openapi/survey-api.json"
   },
   "dependencies": {
     "@base-org/account": "^2.5.1",
@@ -80,6 +82,7 @@
     "@commitlint/cli": "^20.3.1",
     "@commitlint/config-conventional": "^20.3.1",
     "@commitlint/prompt": "^20.3.1",
+    "@hey-api/openapi-ts": "0.98.2",
     "@lidofinance/browser-service": "1.11.1",
     "@lidofinance/chat-reporter": "1.7.0",
     "@lidofinance/eslint-config": "^0.43.0",
