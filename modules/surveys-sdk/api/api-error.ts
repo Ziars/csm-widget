@@ -1,17 +1,14 @@
 // The stable error envelope returned by every non-2xx csm-survey-api response.
 // `code` is the public contract (SCREAMING_SNAKE) — branch on it, never on
 // status or message. See docs/api-errors-guide.md.
-export type ApiErrorDetail = {
-  field?: string; // dotted/bracketed DTO path, e.g. 'items[0].signature'
-  code?: string; // class-validator rule name, e.g. 'isEthereumAddress'
-  message: string;
-};
+import type {
+  ApiErrorDetailDto,
+  ApiErrorDto,
+} from 'modules/surveys-sdk/generated';
 
-export type ApiError = {
-  code: string;
-  message: string;
-  details?: ApiErrorDetail[];
-};
+// Aliases to the generated DTO types (shapes are identical).
+export type ApiErrorDetail = ApiErrorDetailDto;
+export type ApiError = ApiErrorDto;
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null;
