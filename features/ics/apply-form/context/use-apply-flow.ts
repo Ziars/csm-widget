@@ -1,9 +1,11 @@
 import { IcsApplyDto, IcsResponseDto, useIcsState } from 'features/ics/shared';
 import {
-  endpoints,
+  callSurvey,
   isAuthError,
-  useSurveysMutation,
+  surveyRequest,
+  useSurveyMutation,
 } from 'modules/surveys-sdk';
+import { icsApply } from 'modules/surveys-sdk/generated';
 import { useCallback } from 'react';
 import { useFormContext } from 'react-hook-form';
 import type {
@@ -34,8 +36,9 @@ export const useApplyFlowResolver = (): FlowResolver<
   const stages = useModalStages();
   const { reset } = useIcsState();
   const { setError, getValues } = useFormContext<ApplyFormInputType>();
-  const mutation = useSurveysMutation<IcsResponseDto, IcsApplyDto>(
-    endpoints.icsApply,
+  const mutation = useSurveyMutation<IcsResponseDto, IcsApplyDto>(
+    (body, { token }) =>
+      callSurvey(() => icsApply({ ...surveyRequest(token), body })),
     { mutationKey: ['ics-apply'] },
   );
 

@@ -1,11 +1,18 @@
 import { OPERATOR_TYPE } from '@lidofinance/lido-csm-sdk';
 import {
+  useDappStatus,
   useIcsProof,
   useNodeOperatorId,
   useOperatorOwner,
   useOperatorType,
 } from 'modules/web3';
-import { endpoints, useSurveysQuery } from 'modules/surveys-sdk';
+import {
+  callSurvey,
+  surveyRequest,
+  surveysKeys,
+  useSurveyQuery,
+} from 'modules/surveys-sdk';
+import { icsGetStatus } from 'modules/surveys-sdk/generated';
 import {
   createContext,
   FC,
@@ -47,8 +54,15 @@ export const IcsStateProvider: FC<PropsWithChildren> = ({ children }) => {
   const { data: ownerProofData, isPending: isOwnerTypePending } = useIcsProof(
     owner?.address,
   );
-  const { data, isPending } = useSurveysQuery<IcsResponseDto>(
-    endpoints.icsStatus,
+  const { address } = useDappStatus();
+  const { data, isPending } = useSurveyQuery<
+    IcsResponseDto | null,
+    IcsResponseDto | undefined
+  >(
+    surveysKeys.authPath('ics/status', address),
+    ({ token, signal }) =>
+      callSurvey(() => icsGetStatus(surveyRequest(token, signal))),
+    { select: (status) => status ?? undefined },
   );
 
   const [manualReset, setManualReset] = useState(false);
