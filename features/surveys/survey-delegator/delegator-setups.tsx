@@ -4,7 +4,13 @@ import { FC } from 'react';
 import { Plural, Stack, WhenLoaded } from 'shared/components';
 import { formatDaysAgo } from 'utils';
 import { SurveyItem, SurveyLink, SurveySection, Warning } from '../components';
-import { parseOperatorKey, useOperatorSurvey } from 'modules/surveys-sdk';
+import {
+  callSurvey,
+  parseOperatorKey,
+  surveyRequest,
+  useOperatorSurvey,
+} from 'modules/surveys-sdk';
+import { setupFindAll, setupKeys } from 'modules/surveys-sdk/generated';
 import type { KeysDto } from 'modules/surveys-sdk/generated';
 import { SetupRaw, SetupsKeys } from '../types';
 import { transformKeysIncoming } from '../survey-setup/transform';
@@ -19,10 +25,24 @@ export const DelegatorSetups: FC<DelegatorSetupsProps> = ({ operatorId }) => {
 
   const { data, isLoading } = useOperatorSurvey<SetupRaw[]>('setups', {
     operatorKey,
+    get: ({ nodeOperatorId, token, signal }) =>
+      callSurvey(() =>
+        setupFindAll({
+          ...surveyRequest(token, signal),
+          path: { nodeOperatorId },
+        }),
+      ),
   });
   const { data: keys } = useOperatorSurvey<SetupsKeys, KeysDto>('setups/keys', {
     operatorKey,
     transformIncoming: transformKeysIncoming,
+    get: ({ nodeOperatorId, token, signal }) =>
+      callSurvey(() =>
+        setupKeys({
+          ...surveyRequest(token, signal),
+          path: { nodeOperatorId },
+        }),
+      ),
   });
 
   const showSetups = !!(keys && (keys.total > 0 || keys.filled > 0));

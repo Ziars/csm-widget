@@ -16,10 +16,19 @@ import {
   TokenAmountInputHookForm,
 } from 'shared/hook-form/controls';
 import {
+  callSurvey,
   isAuthError,
   parseOperatorKey,
+  surveyRequest,
   useOperatorSurvey,
 } from 'modules/surveys-sdk';
+import {
+  setupCreate,
+  setupDeleteOne,
+  setupFindOne,
+  setupKeys,
+  setupUpdate,
+} from 'modules/surveys-sdk/generated';
 import {
   CL_CLIENT_OPTIONS,
   COUNTRY_OPTIONS,
@@ -59,6 +68,7 @@ export const DelegatorSetupForm: FC<DelegatorSetupFormProps> = ({
 }) => {
   const isEditMode = !!setupId && setupId !== 'new';
   const operatorKey = parseOperatorKey(operatorId) ?? undefined;
+  const index = isEditMode ? Number(setupId) : undefined;
 
   const {
     data: filled,
@@ -73,6 +83,39 @@ export const DelegatorSetupForm: FC<DelegatorSetupFormProps> = ({
       invalidateOnMutate: true,
       transformIncoming,
       transformOutgoing,
+      // GET only fires in edit mode (skipFetching gates create).
+      get: ({ nodeOperatorId, token, signal }) =>
+        callSurvey(() =>
+          setupFindOne({
+            ...surveyRequest(token, signal),
+            path: { nodeOperatorId, index: index ?? 0 },
+          }),
+        ),
+      // Edit → update the indexed setup; create → POST a new setup.
+      update: (body, { nodeOperatorId, token }) =>
+        index !== undefined
+          ? callSurvey(() =>
+              setupUpdate({
+                ...surveyRequest(token),
+                path: { nodeOperatorId, index },
+                body,
+              }),
+            )
+          : callSurvey(() =>
+              setupCreate({
+                ...surveyRequest(token),
+                path: { nodeOperatorId },
+                body,
+              }),
+            ),
+      remove: async ({ nodeOperatorId, token }) => {
+        await callSurvey(() =>
+          setupDeleteOne({
+            ...surveyRequest(token),
+            path: { nodeOperatorId, index: index ?? 0 },
+          }),
+        );
+      },
     },
   );
 
@@ -87,6 +130,13 @@ export const DelegatorSetupForm: FC<DelegatorSetupFormProps> = ({
   >('setups/keys', {
     operatorKey,
     transformIncoming: transformKeysIncoming,
+    get: ({ nodeOperatorId, token, signal }) =>
+      callSurvey(() =>
+        setupKeys({
+          ...surveyRequest(token, signal),
+          path: { nodeOperatorId },
+        }),
+      ),
   });
 
   const filledWitoutCurrent = Math.max(

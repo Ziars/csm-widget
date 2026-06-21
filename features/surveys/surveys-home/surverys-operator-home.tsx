@@ -3,7 +3,16 @@ import { PATH } from 'consts/urls';
 import { FC, useCallback } from 'react';
 import { Plural, Stack, WhenLoaded } from 'shared/components';
 import { formatDaysAgo, plural } from 'utils';
-import { useOperatorSurvey } from 'modules/surveys-sdk';
+import {
+  callSurvey,
+  surveyRequest,
+  useOperatorSurvey,
+} from 'modules/surveys-sdk';
+import {
+  setupKeys,
+  summaryDelete,
+  summaryFindOne,
+} from 'modules/surveys-sdk/generated';
 import type { KeysDto, SummaryDto } from 'modules/surveys-sdk/generated';
 import {
   SurveyButton,
@@ -18,11 +27,38 @@ import { transformKeysIncoming } from '../survey-setup/transform';
 import { useConfirmEraseModal } from './confirm-erase-modal';
 
 export const SurveysOperatorHome: FC = () => {
-  const { data, isLoading, remove } = useOperatorSurvey<SummaryDto>('summary');
+  const { data, isLoading, remove } = useOperatorSurvey<SummaryDto>('summary', {
+    get: ({ nodeOperatorId, token, signal }) =>
+      callSurvey(() =>
+        summaryFindOne({
+          ...surveyRequest(token, signal),
+          path: { nodeOperatorId },
+        }),
+      ),
+    // summaryDelete returns the now-empty SummaryDto (200, not 204); the hook's
+    // delete contract is void, so discard the body.
+    remove: async ({ nodeOperatorId, token }) => {
+      await callSurvey(() =>
+        summaryDelete({
+          ...surveyRequest(token),
+          path: { nodeOperatorId },
+        }),
+      );
+    },
+  });
   const { data: keys, mutate: mutateKeys } = useOperatorSurvey<
     SetupsKeys,
     KeysDto
-  >('setups/keys', { transformIncoming: transformKeysIncoming });
+  >('setups/keys', {
+    transformIncoming: transformKeysIncoming,
+    get: ({ nodeOperatorId, token, signal }) =>
+      callSurvey(() =>
+        setupKeys({
+          ...surveyRequest(token, signal),
+          path: { nodeOperatorId },
+        }),
+      ),
+  });
   const { delegatedOperators } = useSurveyContext();
 
   const confirmModal = useConfirmEraseModal();

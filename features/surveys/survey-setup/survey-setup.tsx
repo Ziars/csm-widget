@@ -15,7 +15,19 @@ import {
   SubmitButtonHookForm,
   TokenAmountInputHookForm,
 } from 'shared/hook-form/controls';
-import { isAuthError, useOperatorSurvey } from 'modules/surveys-sdk';
+import {
+  callSurvey,
+  isAuthError,
+  surveyRequest,
+  useOperatorSurvey,
+} from 'modules/surveys-sdk';
+import {
+  setupCreate,
+  setupDeleteOne,
+  setupFindOne,
+  setupKeys,
+  setupUpdate,
+} from 'modules/surveys-sdk/generated';
 import {
   CL_CLIENT_OPTIONS,
   COUNTRY_OPTIONS,
@@ -47,6 +59,8 @@ import { SurveysBackButton } from '../shared';
 const required = { required: true };
 
 export const SurveySetup: FC<{ id?: string }> = ({ id }) => {
+  const index = id ? Number(id) : undefined;
+
   const {
     data: filled,
     error,
@@ -56,6 +70,41 @@ export const SurveySetup: FC<{ id?: string }> = ({ id }) => {
     skipFetching: !id,
     transformIncoming,
     transformOutgoing,
+    // GET only fires in edit mode (skipFetching gates create); when `index` is
+    // set we read the single setup at that index.
+    get: ({ nodeOperatorId, token, signal }) =>
+      callSurvey(() =>
+        setupFindOne({
+          ...surveyRequest(token, signal),
+          path: { nodeOperatorId, index: index ?? 0 },
+        }),
+      ),
+    // Edit → update the indexed setup; create → POST a new setup. Mirrors the old
+    // transport, which posted to `setups/{id}` vs `setups`.
+    update: (body, { nodeOperatorId, token }) =>
+      index !== undefined
+        ? callSurvey(() =>
+            setupUpdate({
+              ...surveyRequest(token),
+              path: { nodeOperatorId, index },
+              body,
+            }),
+          )
+        : callSurvey(() =>
+            setupCreate({
+              ...surveyRequest(token),
+              path: { nodeOperatorId },
+              body,
+            }),
+          ),
+    remove: async ({ nodeOperatorId, token }) => {
+      await callSurvey(() =>
+        setupDeleteOne({
+          ...surveyRequest(token),
+          path: { nodeOperatorId, index: index ?? 0 },
+        }),
+      );
+    },
   });
 
   const data = useMemo(() => (id ? filled : undefined), [id, filled]);
@@ -63,7 +112,16 @@ export const SurveySetup: FC<{ id?: string }> = ({ id }) => {
   const { data: keys, mutate: mutateKeys } = useOperatorSurvey<
     SetupsKeys,
     KeysDto
-  >('setups/keys', { transformIncoming: transformKeysIncoming });
+  >('setups/keys', {
+    transformIncoming: transformKeysIncoming,
+    get: ({ nodeOperatorId, token, signal }) =>
+      callSurvey(() =>
+        setupKeys({
+          ...surveyRequest(token, signal),
+          path: { nodeOperatorId },
+        }),
+      ),
+  });
 
   const nodeOperatorId = useNodeOperatorId();
   const { refetch } = useSurveysFilled(nodeOperatorId);
