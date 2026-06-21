@@ -4,10 +4,12 @@ import {
   useIdvtcState,
 } from 'features/idvtc/shared';
 import {
-  endpoints,
+  callSurvey,
   isAuthError,
-  useSurveysMutation,
+  surveyRequest,
+  useSurveyMutation,
 } from 'modules/surveys-sdk';
+import { idvtcApply } from 'modules/surveys-sdk/generated';
 import { useCallback } from 'react';
 import { useFormContext } from 'react-hook-form';
 import type {
@@ -58,8 +60,9 @@ export const useApplyFlowResolver = (
   const { txModalStages: stages } = useModalStages();
   const { reset } = useIdvtcState();
   const { setError, getValues } = useFormContext<IdvtcApplyFormInputType>();
-  const mutation = useSurveysMutation<IdvtcResponseDto, IdvtcApplyDto>(
-    endpoints.idvtcApply,
+  const mutation = useSurveyMutation<IdvtcResponseDto, IdvtcApplyDto>(
+    (body, { token }) =>
+      callSurvey(() => idvtcApply({ ...surveyRequest(token), body })),
     { mutationKey: ['idvtc-apply'] },
   );
 
