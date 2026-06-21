@@ -3,7 +3,7 @@ import { STRATEGY_LAZY } from 'consts';
 import { useSiweAuth } from 'modules/siwe';
 import { useCallback, useMemo } from 'react';
 import invariant from 'tiny-invariant';
-import { authErrorKind } from '../api/errors';
+import { dispatchAuthError } from '../api/errors';
 import type { OperatorKey } from '../api/types';
 import { useOperatorKey } from './use-operator-key';
 import { surveysKeys, withAuthToken } from './query-keys';
@@ -24,10 +24,11 @@ import { surveysKeys, withAuthToken } from './query-keys';
 //   • effectiveKey — `opts.operatorKey ?? useOperatorKey()`; passed to each thunk
 //     as `nodeOperatorId`.
 //   • Token + auth-error callback come from `useSiweAuth()`. The configured survey
-//     client no longer fires `onAuthError`, so we reproduce it here: on any thrown
-//     error we classify it with `authErrorKind` and, when defined, call
-//     `handleAuthError(kind)` before rethrowing (React Query / callers still see
-//     the original error). This matches `useSurveyQuery`/`useSurveyMutation`.
+//     client no longer fires `onAuthError`, so we reproduce it here via the shared
+//     `dispatchAuthError` helper: on a thrown error it classifies and calls
+//     `handleAuthError(kind)` — but only when a token was actually sent — before
+//     we rethrow (React Query / callers still see the original error). This
+//     matches `useSurveyQuery`/`useSurveyMutation`.
 //   • transformIncoming/transformOutgoing, `skipFetching`/enabled gating,
 //     `initialLoading`, summary-invalidation on update, operator-invalidation on
 //     delete, `invalidateOnMutate`, and the `{ data, error, isLoading,
@@ -101,12 +102,11 @@ export const useOperatorSurvey = <T, R = T>(
       try {
         return await run();
       } catch (error) {
-        const kind = authErrorKind(error);
-        if (kind) handleAuthError(kind);
+        dispatchAuthError(error, token, handleAuthError);
         throw error;
       }
     },
-    [handleAuthError],
+    [token, handleAuthError],
   );
 
   const query = useQuery<T>({

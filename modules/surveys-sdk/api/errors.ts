@@ -59,3 +59,19 @@ export const authErrorKind = (err: unknown): AuthErrorKind | undefined => {
 
 export const isAuthError = (err: unknown): boolean =>
   authErrorKind(err) !== undefined;
+
+// Classify a thrown survey error and fire the auth-recovery callback; the caller
+// rethrows the original error afterward. Reproduces the retired transport's
+// guard (surveys-api.ts `surveysRequest`): dispatch ONLY when a token was
+// actually sent. A token-less request that 401s — or a domain 401/403 carrying a
+// non-JWT code — must never wipe a valid session. The hooks (useSurveyQuery,
+// useSurveyMutation, useOperatorSurvey) share this single implementation.
+export const dispatchAuthError = (
+  error: unknown,
+  token: string | undefined,
+  handleAuthError: (kind: AuthErrorKind) => void,
+): void => {
+  if (!token) return;
+  const kind = authErrorKind(error);
+  if (kind) handleAuthError(kind);
+};

@@ -2,7 +2,7 @@ import { useQuery, UseQueryResult } from '@tanstack/react-query';
 import { STRATEGY_LAZY } from 'consts';
 import { useSiweAuth } from 'modules/siwe';
 import { useMemo } from 'react';
-import { authErrorKind } from '../api/errors';
+import { dispatchAuthError } from '../api/errors';
 import { withAuthToken } from './query-keys';
 
 // Thunk-based successor to `useSurveysQuery`. Instead of a path string + the old
@@ -17,11 +17,11 @@ import { withAuthToken } from './query-keys';
 //     with `withAuthToken` so cache identity / invalidation match exactly.
 //   • `enabled` defaults to `!!token`; `select` and `staleStrategy` mirror the
 //     old options (`staleStrategy ?? STRATEGY_LAZY`).
-//   • onAuthError: the old transport fired `onAuthError(kind)` on auth failures.
-//     The configured survey client no longer does this, so we reproduce it here:
-//     on a thrown error we classify it with `authErrorKind` and, when defined,
-//     call `handleAuthError(kind)` before rethrowing (React Query still sees the
-//     original error).
+//   • onAuthError: the old transport fired `onAuthError(kind)` on auth failures,
+//     but only when a token was actually sent. The configured survey client no
+//     longer does this, so we reproduce it via `dispatchAuthError` (which keeps
+//     that token guard) before rethrowing (React Query still sees the original
+//     error).
 
 type StaleStrategy = {
   staleTime?: number;
@@ -62,8 +62,7 @@ export const useSurveyQuery = <T, S = T>(
       try {
         return (await makeRequest({ token, signal })) as T;
       } catch (error) {
-        const kind = authErrorKind(error);
-        if (kind) handleAuthError(kind);
+        dispatchAuthError(error, token, handleAuthError);
         throw error;
       }
     },

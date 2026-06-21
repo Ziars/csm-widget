@@ -4,7 +4,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useSiweAuth } from 'modules/siwe';
-import { authErrorKind } from '../api/errors';
+import { dispatchAuthError } from '../api/errors';
 
 // Thunk-based successor to `useSurveysMutation`. Instead of a path string + the
 // old `surveysPost`/`surveysDelete` transport, the caller supplies
@@ -15,11 +15,11 @@ import { authErrorKind } from '../api/errors';
 //   • Token + auth-error callback come from `useSiweAuth()`.
 //   • `mutationKey`, `invalidate` (each key → invalidateQueries on success),
 //     `onSuccess`, `onError` behave identically.
-//   • onAuthError: the old transport fired `onAuthError(kind)` on auth failures.
-//     The configured survey client no longer does this, so we reproduce it here:
-//     on a thrown error we classify it with `authErrorKind` and, when defined,
-//     call `handleAuthError(kind)` before rethrowing (callers' onError / catch
-//     still see the original error).
+//   • onAuthError: the old transport fired `onAuthError(kind)` on auth failures,
+//     but only when a token was actually sent. The configured survey client no
+//     longer does this, so we reproduce it via `dispatchAuthError` (which keeps
+//     that token guard) before rethrowing (callers' onError / catch still see
+//     the original error).
 
 type SurveyMutationRequestArgs = {
   token?: string;
@@ -48,8 +48,7 @@ export const useSurveyMutation = <T = unknown, B = unknown>(
       try {
         return (await makeRequest(vars, { token })) as T;
       } catch (error) {
-        const kind = authErrorKind(error);
-        if (kind) handleAuthError(kind);
+        dispatchAuthError(error, token, handleAuthError);
         throw error;
       }
     },
