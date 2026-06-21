@@ -47,18 +47,19 @@ export const SURVEY_API_COPY: Record<string, string> = {
     'The state changed during submission. Please re-read it and try again.',
   MEMBERS_DUPLICATE_ADDRESS: 'This address appears more than once',
 
-  // ICS / DVT forms
+  // ICS / IDVTC forms
   ICS_MAIN_ADDRESS_MISMATCH:
     "The main address does not match the operator's reward address",
   ICS_NOT_REJECTED:
     'You can resubmit only after the previous form was rejected',
   ICS_SIGNATURE_INVALID: 'One of the signatures could not be verified',
-  DVT_MAIN_ADDRESS_MISMATCH:
+  IDVTC_MAIN_ADDRESS_MISMATCH:
     "The main address does not match the operator's reward address",
-  DVT_NOT_REJECTED:
+  IDVTC_NOT_REJECTED:
     'You can resubmit only after the previous form was rejected',
-  DVT_SIGNATURE_INVALID: 'One of the signatures could not be verified',
-  DVT_CLUSTER_MEMBER_NOT_IN_ICS: 'A cluster member is not part of the ICS set',
+  IDVTC_SIGNATURE_INVALID: 'One of the signatures could not be verified',
+  IDVTC_CLUSTER_MEMBER_NOT_IN_ICS:
+    'A cluster member is not part of the ICS set',
 
   // Validation (details[] carry the per-field text)
   VALIDATION_FAILED: 'Please fix the highlighted fields and try again',
