@@ -23,7 +23,7 @@ const getButtonState = (
     return {
       text: 'View IDVTC status',
       variant: 'translucent',
-      href: PATH.TYPE_DVT_APPLY,
+      href: PATH.TYPE_IDVTC_APPLY,
     };
   }
   if (typeStatus === 'ISSUED') {
@@ -40,7 +40,7 @@ const getButtonState = (
     return {
       text: 'Claim IDVTC type',
       variant: undefined,
-      href: PATH.TYPE_DVT_CLAIM,
+      href: PATH.TYPE_IDVTC_CLAIM,
     };
   }
   switch (status) {
@@ -50,13 +50,13 @@ const getButtonState = (
       return {
         text: 'View application',
         variant: 'translucent',
-        href: PATH.TYPE_DVT_APPLY,
+        href: PATH.TYPE_IDVTC_APPLY,
       };
     default:
       return {
         text: 'Apply for IDVTC',
         variant: 'translucent',
-        href: PATH.TYPE_DVT_APPLY,
+        href: PATH.TYPE_IDVTC_APPLY,
       };
   }
 };

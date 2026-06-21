@@ -1,7 +1,7 @@
 import { FC } from 'react';
 
 import { Layout } from 'shared/layout';
-import { DvtPageSwitcher } from 'shared/navigate';
+import { IdvtcPageSwitcher } from 'shared/navigate';
 import { Faq, TypeBackButton } from 'shared/components';
 import { FAQ_OPERATOR_TYPE } from 'faq';
 import { BlockStyle } from './description/styles';
@@ -20,7 +20,7 @@ export const IdvtcDescriptionPage: FC = () => (
     pageName="TypeDvt"
     mainPrefix={<TypeBackButton />}
   >
-    <DvtPageSwitcher />
+    <IdvtcPageSwitcher />
     <IdvtcProviders>
       <BlockStyle>
         <Introduction />

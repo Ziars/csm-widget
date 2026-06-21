@@ -5,7 +5,7 @@ import { IdvtcProviders } from 'features/idvtc/shared';
 import { FC } from 'react';
 import { Faq, TypeBackButton } from 'shared/components';
 import { Layout } from 'shared/layout';
-import { DvtPageSwitcher } from 'shared/navigate';
+import { IdvtcPageSwitcher } from 'shared/navigate';
 import { SingleTypeParameters } from './single-type-parameters';
 
 export const IdvtcParametersPage: FC = () => (
@@ -15,7 +15,7 @@ export const IdvtcParametersPage: FC = () => (
     pageName="TypeParametersDvt"
     mainPrefix={<TypeBackButton />}
   >
-    <DvtPageSwitcher />
+    <IdvtcPageSwitcher />
     <IdvtcProviders>
       <SingleTypeParameters
         type={OPERATOR_TYPE.CSM_IDVTC}

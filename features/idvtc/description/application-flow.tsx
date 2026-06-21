@@ -30,7 +30,7 @@ export const ApplicationFlow: FC = () => {
       <Step number="1" title="Application submission">
         People interested in being included in the Identified DVT Cluster list
         must submit an application on the &quot;
-        <LocalLink href={PATH.TYPE_DVT_APPLY}>Application form</LocalLink>
+        <LocalLink href={PATH.TYPE_IDVTC_APPLY}>Application form</LocalLink>
         &quot; sub-tab
       </Step>
       <Step number="2" title="Application review">

@@ -25,7 +25,7 @@ export const SocialProof: FC = () => {
           message. For more info see{' '}
           <MatomoLink
             href="https://www.youtube.com/watch?v=yUX34iCbCWE"
-            matomoEvent={MATOMO_CLICK_EVENTS_TYPES.dvtYoutubeGuideLink}
+            matomoEvent={MATOMO_CLICK_EVENTS_TYPES.idvtcYoutubeGuideLink}
           >
             the guide
           </MatomoLink>
@@ -45,7 +45,7 @@ export const SocialProof: FC = () => {
               following message to{' '}
               <MatomoLink
                 href="https://discord.com/channels/761182643269795850/1404810479292907662"
-                matomoEvent={MATOMO_CLICK_EVENTS_TYPES.dvtDiscordChannelLink}
+                matomoEvent={MATOMO_CLICK_EVENTS_TYPES.idvtcDiscordChannelLink}
               >
                 the CSM channel
               </MatomoLink>{' '}

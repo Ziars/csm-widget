@@ -106,7 +106,7 @@ const useHint = (
           </Text>
 
           <div>
-            <LocalLink href={PATH.TYPE_DVT_CLAIM}>
+            <LocalLink href={PATH.TYPE_IDVTC_CLAIM}>
               <Button size="xs">Go to claim</Button>
             </LocalLink>
           </div>

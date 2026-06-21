@@ -3,7 +3,7 @@ import { FC } from 'react';
 import { FAQ_OPERATOR_TYPE } from 'faq';
 import { Faq, TypeBackButton } from 'shared/components';
 import { Layout } from 'shared/layout';
-import { DvtPageSwitcher } from 'shared/navigate';
+import { IdvtcPageSwitcher } from 'shared/navigate';
 import { IdvtcApply } from './idvtc-apply';
 
 export const IdvtcApplyPage: FC = () => (
@@ -13,7 +13,7 @@ export const IdvtcApplyPage: FC = () => (
     pageName="TypeDvt"
     mainPrefix={<TypeBackButton />}
   >
-    <DvtPageSwitcher />
+    <IdvtcPageSwitcher />
     <IdvtcApply />
     <Faq items={FAQ_OPERATOR_TYPE} />
   </Layout>

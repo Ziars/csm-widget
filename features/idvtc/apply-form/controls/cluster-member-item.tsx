@@ -193,7 +193,7 @@ export const ClusterMemberItem: FC<ClusterMemberItemProps> = ({ index }) => {
                     <MatomoLink
                       href="https://etherscan.io/verifiedSignatures#"
                       matomoEvent={
-                        MATOMO_CLICK_EVENTS_TYPES.dvtEtherscanSignaturesLink
+                        MATOMO_CLICK_EVENTS_TYPES.idvtcEtherscanSignaturesLink
                       }
                     >
                       <ButtonIcon
