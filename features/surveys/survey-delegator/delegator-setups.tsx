@@ -10,10 +10,9 @@ import {
   surveyRequest,
   useOperatorSurvey,
 } from 'modules/surveys-sdk';
-import { setupFindAll, setupKeys } from 'modules/surveys-sdk/generated';
-import type { KeysDto } from 'modules/surveys-sdk/generated';
-import { SetupRaw, SetupsKeys } from '../types';
-import { transformKeysIncoming } from '../survey-setup/transform';
+import { setupFindAll } from 'modules/surveys-sdk/generated';
+import { SetupRaw } from '../types';
+import { useSetupsKeys } from '../survey-setup/use-setups-keys';
 import { DelegatorBackButton } from './back-button';
 
 type DelegatorSetupsProps = {
@@ -33,17 +32,7 @@ export const DelegatorSetups: FC<DelegatorSetupsProps> = ({ operatorId }) => {
         }),
       ),
   });
-  const { data: keys } = useOperatorSurvey<SetupsKeys, KeysDto>('setups/keys', {
-    operatorKey,
-    transformIncoming: transformKeysIncoming,
-    get: ({ nodeOperatorId, token, signal }) =>
-      callSurvey(() =>
-        setupKeys({
-          ...surveyRequest(token, signal),
-          path: { nodeOperatorId },
-        }),
-      ),
-  });
+  const { data: keys } = useSetupsKeys(operatorKey);
 
   const showSetups = !!(keys && (keys.total > 0 || keys.filled > 0));
 

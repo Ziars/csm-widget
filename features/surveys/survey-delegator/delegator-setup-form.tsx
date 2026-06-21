@@ -15,20 +15,7 @@ import {
   SubmitButtonHookForm,
   TokenAmountInputHookForm,
 } from 'shared/hook-form/controls';
-import {
-  callSurvey,
-  isAuthError,
-  parseOperatorKey,
-  surveyRequest,
-  useOperatorSurvey,
-} from 'modules/surveys-sdk';
-import {
-  setupCreate,
-  setupDeleteOne,
-  setupFindOne,
-  setupKeys,
-  setupUpdate,
-} from 'modules/surveys-sdk/generated';
+import { isAuthError, parseOperatorKey } from 'modules/surveys-sdk';
 import {
   CL_CLIENT_OPTIONS,
   COUNTRY_OPTIONS,
@@ -39,19 +26,15 @@ import {
   TOOL_OPTIONS,
   VALIDATOR_CLIENT_OPTIONS,
 } from '../survey-setup/options';
-import {
-  transformIncoming,
-  transformKeysIncoming,
-  transformOutgoing,
-} from '../survey-setup/transform';
+import { useOperatorSetup } from '../survey-setup/use-operator-setup';
+import { useSetupsKeys } from '../survey-setup/use-setups-keys';
 import { useModalStages } from '../survey-setup/use-modal-stages';
 import { useConfirmRemoveModal } from '../survey-setup/confirm-remove-modal';
 import { useNavigate } from 'shared/navigate';
 import { PATH } from 'consts/urls';
 import { SurveyButton } from '../components';
 import { Button } from '@lidofinance/lido-ui';
-import { Setup, SetupRaw, SetupsKeys } from '../types';
-import type { KeysDto } from 'modules/surveys-sdk/generated';
+import { Setup } from '../types';
 import { TOKENS } from '@lidofinance/lido-csm-sdk';
 import { DelegatorBackButton } from './back-button';
 
@@ -75,69 +58,14 @@ export const DelegatorSetupForm: FC<DelegatorSetupFormProps> = ({
     error,
     mutate,
     remove,
-  } = useOperatorSurvey<Setup, SetupRaw>(
-    `setups${isEditMode ? '/' + setupId : ''}`,
-    {
-      operatorKey,
-      skipFetching: !isEditMode,
-      invalidateOnMutate: true,
-      transformIncoming,
-      transformOutgoing,
-      // GET only fires in edit mode (skipFetching gates create).
-      get: ({ nodeOperatorId, token, signal }) =>
-        callSurvey(() =>
-          setupFindOne({
-            ...surveyRequest(token, signal),
-            path: { nodeOperatorId, index: index ?? 0 },
-          }),
-        ),
-      // Edit → update the indexed setup; create → POST a new setup.
-      update: (body, { nodeOperatorId, token }) =>
-        index !== undefined
-          ? callSurvey(() =>
-              setupUpdate({
-                ...surveyRequest(token),
-                path: { nodeOperatorId, index },
-                body,
-              }),
-            )
-          : callSurvey(() =>
-              setupCreate({
-                ...surveyRequest(token),
-                path: { nodeOperatorId },
-                body,
-              }),
-            ),
-      remove: async ({ nodeOperatorId, token }) => {
-        await callSurvey(() =>
-          setupDeleteOne({
-            ...surveyRequest(token),
-            path: { nodeOperatorId, index: index ?? 0 },
-          }),
-        );
-      },
-    },
-  );
+  } = useOperatorSetup(index, { operatorKey, invalidateOnMutate: true });
 
   const data = useMemo(
     () => (isEditMode ? filled : undefined),
     [isEditMode, filled],
   );
 
-  const { data: keys, mutate: mutateKeys } = useOperatorSurvey<
-    SetupsKeys,
-    KeysDto
-  >('setups/keys', {
-    operatorKey,
-    transformIncoming: transformKeysIncoming,
-    get: ({ nodeOperatorId, token, signal }) =>
-      callSurvey(() =>
-        setupKeys({
-          ...surveyRequest(token, signal),
-          path: { nodeOperatorId },
-        }),
-      ),
-  });
+  const { data: keys, mutate: mutateKeys } = useSetupsKeys(operatorKey);
 
   const filledWitoutCurrent = Math.max(
     0,

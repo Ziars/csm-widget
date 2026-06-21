@@ -10,7 +10,9 @@ export const transformKeysIncoming = (data: KeysDto): SetupsKeys => ({
 
 export const transformOutgoing = (data: Setup): SetupRaw => ({
   ...data,
-  mevMinBidWei: data.mevMinBidWei?.toString(),
+  // Send an explicit `null` when unset so the API clears a previously-stored
+  // bid; omitting the field would leave the old value in place.
+  mevMinBidWei: data.mevMinBidWei?.toString() ?? null,
   validatorClient: data.validatorSameAsCl ? '' : data.validatorClient,
   validatorServerType: data.validatorSameAsCl ? '' : data.validatorServerType,
   validatorCountry: data.validatorSameAsCl ? '' : data.validatorCountry,

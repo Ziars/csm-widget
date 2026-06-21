@@ -8,12 +8,8 @@ import {
   surveyRequest,
   useOperatorSurvey,
 } from 'modules/surveys-sdk';
-import {
-  setupKeys,
-  summaryDelete,
-  summaryFindOne,
-} from 'modules/surveys-sdk/generated';
-import type { KeysDto, SummaryDto } from 'modules/surveys-sdk/generated';
+import { summaryDelete, summaryFindOne } from 'modules/surveys-sdk/generated';
+import type { SummaryDto } from 'modules/surveys-sdk/generated';
 import {
   SurveyButton,
   SurveyItem,
@@ -22,8 +18,8 @@ import {
   Warning,
 } from '../components';
 import { useSurveyContext } from '../surveys-provider';
-import { MAX_DELEGATES, SetupsKeys } from '../types';
-import { transformKeysIncoming } from '../survey-setup/transform';
+import { MAX_DELEGATES } from '../types';
+import { useSetupsKeys } from '../survey-setup/use-setups-keys';
 import { useConfirmEraseModal } from './confirm-erase-modal';
 
 export const SurveysOperatorHome: FC = () => {
@@ -46,19 +42,7 @@ export const SurveysOperatorHome: FC = () => {
       );
     },
   });
-  const { data: keys, mutate: mutateKeys } = useOperatorSurvey<
-    SetupsKeys,
-    KeysDto
-  >('setups/keys', {
-    transformIncoming: transformKeysIncoming,
-    get: ({ nodeOperatorId, token, signal }) =>
-      callSurvey(() =>
-        setupKeys({
-          ...surveyRequest(token, signal),
-          path: { nodeOperatorId },
-        }),
-      ),
-  });
+  const { data: keys, mutate: mutateKeys } = useSetupsKeys();
   const { delegatedOperators } = useSurveyContext();
 
   const confirmModal = useConfirmEraseModal();

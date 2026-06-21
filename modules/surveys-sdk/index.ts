@@ -23,6 +23,7 @@ export {
 export { useOperatorKey } from './hooks/use-operator-key';
 export { useOperatorSurvey } from './hooks/use-operator-survey';
 export { useSurveyQuery } from './hooks/use-survey-query';
+export { useSurveyStatus } from './hooks/use-survey-status';
 export { useSurveyMutation } from './hooks/use-survey-mutation';
 export { usePublicSurvey } from './hooks/use-public-survey';
 export { surveysKeys } from './hooks/query-keys';

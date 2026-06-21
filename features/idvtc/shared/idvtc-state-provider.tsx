@@ -1,6 +1,5 @@
 import { OPERATOR_TYPE } from '@lidofinance/lido-csm-sdk';
 import {
-  useDappStatus,
   useIdvtcProof,
   useNodeOperatorId,
   useOperatorOwner,
@@ -9,8 +8,7 @@ import {
 import {
   callSurvey,
   surveyRequest,
-  surveysKeys,
-  useSurveyQuery,
+  useSurveyStatus,
 } from 'modules/surveys-sdk';
 import { idvtcGetStatus } from 'modules/surveys-sdk/generated';
 import {
@@ -54,15 +52,10 @@ export const IdvtcStateProvider: FC<PropsWithChildren> = ({ children }) => {
   const { data: ownerProofData, isPending: isOwnerTypePending } = useIdvtcProof(
     owner?.address,
   );
-  const { address } = useDappStatus();
-  const { data, isPending } = useSurveyQuery<
-    IdvtcResponseDto | null,
-    IdvtcResponseDto | undefined
-  >(
-    surveysKeys.authPath('idvtc/status', address),
+  const { data, isPending } = useSurveyStatus<IdvtcResponseDto>(
+    'idvtc/status',
     ({ token, signal }) =>
       callSurvey(() => idvtcGetStatus(surveyRequest(token, signal))),
-    { select: (status) => status ?? undefined },
   );
 
   const [manualReset, setManualReset] = useState(false);

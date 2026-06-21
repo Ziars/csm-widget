@@ -31,8 +31,14 @@ export type Setup = Omit<SetupResponseDto, 'mevMinBidWei'> & {
   mevMinBidWei?: bigint;
 };
 
-// Wire (response) shape with `mevMinBidWei` as a string.
-export type SetupRaw = SetupResponseDto;
+// Wire shape the setup transforms map to/from. Mirrors SetupResponseDto, but
+// `mevMinBidWei` is nullable: sending an explicit `null` is how the API CLEARS a
+// previously-set MEV bid. The generated request body (SetupDto) models the field
+// as optional-string-only, so we widen here and bridge that single-field gap with
+// a cast at the request boundary (see useOperatorSetup).
+export type SetupRaw = Omit<SetupResponseDto, 'mevMinBidWei'> & {
+  mevMinBidWei?: string | null;
+};
 
 export type Delegate = DelegateResponseDto;
 
