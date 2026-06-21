@@ -1,14 +1,10 @@
 import { type ApiError, parseApiError, getApiErrorCode } from './api-error';
 import { type AuthErrorKind, resolveAuthErrorKind } from './auth-error-kind';
 
-// Re-export the shared auth vocabulary so existing barrel importers keep
-// resolving it through errors.ts. The single source of truth is
-// ./auth-error-kind (a dependency-free leaf shared with modules/siwe).
-export {
-  type AuthErrorKind,
-  authErrorKindFromCode,
-  resolveAuthErrorKind,
-} from './auth-error-kind';
+// Surface the shared auth vocabulary type through the barrel. The single source
+// of truth is ./auth-error-kind (a dependency-free leaf shared with modules/siwe
+// and utils/get-error-code.ts, both of which import its functions directly).
+export type { AuthErrorKind } from './auth-error-kind';
 
 export class SurveysApiError extends Error {
   readonly status: number;

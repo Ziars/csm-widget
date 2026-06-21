@@ -5,12 +5,7 @@ export {
 export { SurveysAuthProvider } from './surveys-auth-provider';
 export { callSurvey, surveyRequest } from './api/survey-client';
 export { operatorKey, parseOperatorKey } from './api/url';
-export {
-  SurveysApiError,
-  isAuthError,
-  authErrorKind,
-  authErrorKindFromCode,
-} from './api/errors';
+export { SurveysApiError, isAuthError, authErrorKind } from './api/errors';
 export type { AuthErrorKind } from './api/errors';
 export type { OperatorKey } from './api/types';
 export type { ApiError, ApiErrorDetail } from './api/api-error';

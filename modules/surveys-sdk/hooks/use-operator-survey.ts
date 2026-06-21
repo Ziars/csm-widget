@@ -53,7 +53,9 @@ type UseOperatorSurveyOptions<T, R> = {
   transformIncoming?: (d: R) => T;
   transformOutgoing?: (d: T) => R;
   invalidateOnMutate?: boolean;
-  get: (args: GetArgs) => Promise<R | undefined>;
+  // Nullable single-resource endpoints resolve `null` for "not yet submitted";
+  // the query below normalizes that to `undefined` so callers don't repeat it.
+  get: (args: GetArgs) => Promise<R | null | undefined>;
   update?: (payload: R, args: MutateArgs) => Promise<R | undefined>;
   remove?: (args: MutateArgs) => Promise<void>;
 };
@@ -113,7 +115,9 @@ export const useOperatorSurvey = <T, R = T>(
     queryKey,
     queryFn: ({ signal }) =>
       withAuthErrorDispatch(async () => {
-        const res = await get({ nodeOperatorId: requireKey(), token, signal });
+        const res =
+          (await get({ nodeOperatorId: requireKey(), token, signal })) ??
+          undefined;
         return res && transformIncoming
           ? transformIncoming(res)
           : (res as unknown as T);

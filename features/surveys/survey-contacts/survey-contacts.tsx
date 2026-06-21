@@ -35,7 +35,7 @@ export const SurveyContacts: FC = () => {
           ...surveyRequest(token, signal),
           path: { nodeOperatorId },
         }),
-      ).then((res) => res ?? undefined),
+      ),
     update: (body, { nodeOperatorId, token }) =>
       callSurvey(() =>
         contactsUpdate({

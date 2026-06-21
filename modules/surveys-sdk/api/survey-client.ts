@@ -112,7 +112,7 @@ const extractMessage = (body: unknown): string | undefined => {
 // directly with a literal `throwOnError: true` pins the conditional and is
 // stable — and it keeps full request (`path`/`body`/`query`) AND response type
 // inference, which a loosely-typed `fn` parameter would lose. See T4 notes.
-export type SurveyRequestInit = {
+type SurveyRequestInit = {
   client: Client;
   throwOnError: true;
   signal?: AbortSignal;
@@ -122,7 +122,7 @@ export type SurveyRequestInit = {
 // The resolved success shape a generated SDK function returns when called with
 // `throwOnError: true`: the parsed body plus the raw Response (used to detect
 // empty bodies).
-export type SurveyResult<TData> = { data: TData; response: Response };
+type SurveyResult<TData> = { data: TData; response: Response };
 
 // Build the per-request wiring to spread into a generated SDK call. Pass the
 // verbatim bearer header value (`${token_type} ${access_token}`) as `token` for

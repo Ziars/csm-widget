@@ -39,7 +39,7 @@ export const SurveyExperience: FC = () => {
             ...surveyRequest(token, signal),
             path: { nodeOperatorId },
           }),
-        ).then((res) => res ?? undefined),
+        ),
       update: (body, { nodeOperatorId, token }) =>
         callSurvey(() =>
           experienceUpdate({

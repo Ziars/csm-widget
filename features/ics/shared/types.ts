@@ -1,3 +1,5 @@
+import type { IcsScoresDto } from 'modules/surveys-sdk/generated';
+
 export type {
   IcsFormStatus,
   IcsFormDataDto,
@@ -8,5 +10,4 @@ export type {
   IcsApplyDto,
 } from 'modules/surveys-sdk/generated';
 
-import type { IcsScoresDto } from 'modules/surveys-sdk/generated';
 export type IcsScoresItem = keyof IcsScoresDto;
