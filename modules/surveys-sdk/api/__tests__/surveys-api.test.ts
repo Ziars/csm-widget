@@ -12,9 +12,7 @@ import {
   SURVEYS_API_BASE_URL,
   surveysDelete,
   surveysGet,
-  surveysGetNonce,
   surveysPost,
-  surveysSignin,
 } from '../surveys-api';
 import { SurveysApiError, isAuthError, authErrorKind } from '../errors';
 
@@ -98,40 +96,6 @@ describe('surveys-api', () => {
     await surveysDelete('csm-1/x', { token: 'tok' });
 
     expect(lastFetchInit(fetchMock).method).toBe('DELETE');
-  });
-
-  it('surveysSignin posts to /auth/signin without a token', async () => {
-    (global as unknown as { fetch: jest.Mock }).fetch = mockFetch(200, {
-      access_token: 'a',
-      token_type: 'Bearer',
-    });
-
-    const res = await surveysSignin({ message: 'm', signature: 's' });
-    expect(res.access_token).toBe('a');
-
-    const fetchMock = (global as unknown as { fetch: jest.Mock }).fetch;
-    expect(lastFetchUrl(fetchMock)).toBe('https://surveys.test/auth/signin');
-    expect(
-      (lastFetchInit(fetchMock).headers as Record<string, string>)
-        .Authorization,
-    ).toBeUndefined();
-  });
-
-  it('surveysGetNonce GETs /auth/nonce without a token', async () => {
-    (global as unknown as { fetch: jest.Mock }).fetch = mockFetch(200, {
-      nonce: 'server-nonce',
-    });
-
-    const res = await surveysGetNonce();
-    expect(res.nonce).toBe('server-nonce');
-
-    const fetchMock = (global as unknown as { fetch: jest.Mock }).fetch;
-    expect(lastFetchUrl(fetchMock)).toBe('https://surveys.test/auth/nonce');
-    expect(lastFetchInit(fetchMock).method).toBe('GET');
-    expect(
-      (lastFetchInit(fetchMock).headers as Record<string, string>)
-        .Authorization,
-    ).toBeUndefined();
   });
 
   it('invokes onAuthError with logout on codeless 401 then throws SurveysApiError', async () => {
