@@ -47,11 +47,15 @@ import { SurveysApiError } from './errors';
 
 // `throwOnError: true` makes the client throw on non-2xx (instead of returning
 // `{ error }`); the error interceptor below converts that throw into a
-// SurveysApiError. `responseStyle: 'fields'` (the default) gives us the raw
-// Response in the result so `callSurvey` can detect empty bodies.
+// SurveysApiError. `responseStyle: 'fields'` gives us the raw Response in the
+// result so `callSurvey` can detect empty bodies — set explicitly because the
+// runtime default is `undefined`, and `callSurvey` hard-destructures
+// `{ data, response }`, so a regen flipping the default to `'data'` would
+// silently break every call.
 export const surveyClient: Client = createClient({
   baseUrl: SURVEYS_API_BASE_URL,
   throwOnError: true,
+  responseStyle: 'fields',
 });
 
 // Map a non-2xx into a SurveysApiError carrying the same data as the bespoke
