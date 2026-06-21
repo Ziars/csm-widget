@@ -819,6 +819,10 @@ export type AuthGetNonceData = {
 
 export type AuthGetNonceErrors = {
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -843,6 +847,10 @@ export type AuthSignInData = {
 };
 
 export type AuthSignInErrors = {
+    /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
     /**
      * Error (ApiError envelope)
      */
@@ -872,6 +880,10 @@ export type AuthVerifyErrors = {
      * Unauthorized - Invalid or missing JWT token
      */
     401: unknown;
+    /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
     /**
      * Error (ApiError envelope)
      */
@@ -908,6 +920,10 @@ export type ContactsDeleteOneErrors = {
      */
     403: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -942,6 +958,10 @@ export type ContactsFindOneErrors = {
      * Forbidden - Access denied for this node operator
      */
     403: unknown;
+    /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
     /**
      * Error (ApiError envelope)
      */
@@ -978,6 +998,10 @@ export type ContactsUpdateErrors = {
      */
     403: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -1012,6 +1036,10 @@ export type DelegatesListErrors = {
      * Forbidden - Access denied for this node operator
      */
     403: unknown;
+    /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
     /**
      * Error (ApiError envelope)
      */
@@ -1056,6 +1084,10 @@ export type DelegatesAddErrors = {
      */
     409: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -1096,6 +1128,10 @@ export type DelegatesRemoveErrors = {
      */
     404: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -1124,6 +1160,10 @@ export type DelegatesMyGetMyDelegationsErrors = {
      * Unauthorized - Invalid or missing JWT token
      */
     401: unknown;
+    /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
     /**
      * Error (ApiError envelope)
      */
@@ -1160,6 +1200,10 @@ export type ExperienceFindOneErrors = {
      */
     403: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -1195,6 +1239,10 @@ export type ExperienceUpdateErrors = {
      */
     403: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -1229,6 +1277,10 @@ export type FilesListErrors = {
      * Forbidden - Access denied
      */
     403: unknown;
+    /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
     /**
      * Error (ApiError envelope)
      */
@@ -1273,6 +1325,10 @@ export type FilesUploadErrors = {
      */
     413: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -1312,6 +1368,10 @@ export type FilesRemoveErrors = {
      * File not found
      */
     404: unknown;
+    /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
     /**
      * Error (ApiError envelope)
      */
@@ -1353,6 +1413,10 @@ export type FilesGetOneErrors = {
      */
     404: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -1393,6 +1457,10 @@ export type FilesToggleActiveErrors = {
      */
     404: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -1428,6 +1496,10 @@ export type HowDidYouLearnCsmFindOneErrors = {
      */
     403: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -1462,6 +1534,10 @@ export type HowDidYouLearnCsmUpdateErrors = {
      * Forbidden - Access denied for this node operator
      */
     403: unknown;
+    /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
     /**
      * Error (ApiError envelope)
      */
@@ -1500,6 +1576,10 @@ export type IcsApplyErrors = {
      */
     403: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -1532,6 +1612,10 @@ export type IcsGetStatusErrors = {
      * Forbidden - Access denied for this node operator
      */
     403: unknown;
+    /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
     /**
      * Error (ApiError envelope)
      */
@@ -1570,6 +1654,10 @@ export type IdvtcApplyErrors = {
      */
     403: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -1602,6 +1690,10 @@ export type IdvtcGetStatusErrors = {
      * Forbidden - Access denied
      */
     403: unknown;
+    /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
     /**
      * Error (ApiError envelope)
      */
@@ -1638,6 +1730,10 @@ export type MembersListErrors = {
      */
     403: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -1672,6 +1768,10 @@ export type MembersGetRotationRequestErrors = {
      * Forbidden
      */
     403: unknown;
+    /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
     /**
      * Error (ApiError envelope)
      */
@@ -1712,6 +1812,10 @@ export type MembersSubmitRotationRequestErrors = {
      */
     403: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -1751,6 +1855,10 @@ export type MembersInitFromIdvtcErrors = {
      */
     403: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -1785,6 +1893,10 @@ export type SetupFindAllErrors = {
      * Forbidden - Access denied for this node operator
      */
     403: unknown;
+    /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
     /**
      * Error (ApiError envelope)
      */
@@ -1821,6 +1933,10 @@ export type SetupCreateErrors = {
      */
     403: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -1856,6 +1972,10 @@ export type SetupDeleteOneErrors = {
      * Forbidden - Access denied for this node operator
      */
     403: unknown;
+    /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
     /**
      * Error (ApiError envelope)
      */
@@ -1897,6 +2017,10 @@ export type SetupFindOneErrors = {
      */
     404: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -1933,6 +2057,10 @@ export type SetupUpdateErrors = {
      */
     403: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -1967,6 +2095,10 @@ export type SetupKeysErrors = {
      * Forbidden - Access denied for this node operator
      */
     403: unknown;
+    /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
     /**
      * Error (ApiError envelope)
      */
@@ -2003,6 +2135,10 @@ export type SummaryDeleteErrors = {
      */
     403: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -2038,6 +2174,10 @@ export type SummaryFindOneErrors = {
      */
     403: unknown;
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -2065,6 +2205,10 @@ export type OpenIndexData = {
 
 export type OpenIndexErrors = {
     /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
+    /**
      * Error (ApiError envelope)
      */
     default: ApiErrorDto;
@@ -2089,6 +2233,10 @@ export type VersionIndexData = {
 };
 
 export type VersionIndexErrors = {
+    /**
+     * Rate limit exceeded
+     */
+    429: ApiErrorDto;
     /**
      * Error (ApiError envelope)
      */
