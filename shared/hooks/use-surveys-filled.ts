@@ -1,7 +1,6 @@
 import { NodeOperatorId } from '@lidofinance/lido-csm-sdk';
 import {
   callSurvey,
-  endpoints,
   surveyRequest,
   useOperatorKey,
   usePublicSurvey,
@@ -13,7 +12,11 @@ export const useSurveysFilled = (
   nodeOperatorId: NodeOperatorId | undefined,
 ) => {
   const operatorKey = useOperatorKey(nodeOperatorId);
-  const path = operatorKey ? endpoints.publicSummary(operatorKey) : null;
+  // Public cache key discriminator. Preserves the string the retired
+  // `endpoints.publicSummary(operatorKey)` produced (`open/${operatorKey}`),
+  // so the `surveysKeys.public(path)` cache identity is unchanged. The request
+  // itself routes through the generated `openIndex` call.
+  const path = operatorKey ? `open/${operatorKey}` : null;
 
   return usePublicSurvey<FilledDto>(path, ({ signal }) =>
     callSurvey(() =>

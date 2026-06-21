@@ -1,14 +1,6 @@
 import { config } from 'config';
 import { readSavedUserConfig } from 'config/user-config/saved-config';
 import { getExternalLinks } from 'consts/external-links';
-import invariant from 'tiny-invariant';
-import { FetcherError } from 'utils/fetcher-error';
-import { standardFetcher } from 'utils/standard-fetcher';
-import { SurveysApiError } from './errors';
-import { getApiErrorCode } from './api-error';
-import { resolveAuthErrorKind } from './auth-error-kind';
-import type { SurveysFetchOptions } from './types';
-import { appendQuery, joinUrl } from './url';
 
 // Resolved once at module load. Read order: localStorage QA override (set on
 // the qa-config page) → `process.env.SURVEYS_API_URL` (via env-dynamics) →
@@ -21,70 +13,3 @@ export const SURVEYS_API_BASE_URL: string | undefined =
   getExternalLinks().surveyApi;
 
 export const isSurveysApiConfigured = Boolean(SURVEYS_API_BASE_URL);
-
-const buildHeaders = (token?: string): Record<string, string> => {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-  if (token) headers.Authorization = token;
-  return headers;
-};
-
-const surveysRequest = async <T>(
-  path: string,
-  init: RequestInit,
-  opts: SurveysFetchOptions = {},
-): Promise<T> => {
-  invariant(
-    SURVEYS_API_BASE_URL,
-    'surveys-sdk: SURVEYS_API_BASE_URL is not configured (set SURVEYS_API_URL env or surveyApi external link)',
-  );
-  const url = appendQuery(joinUrl(SURVEYS_API_BASE_URL, path), opts.query);
-
-  try {
-    return await standardFetcher<T>(url, {
-      ...init,
-      headers: buildHeaders(opts.token),
-      signal: opts.signal,
-    });
-  } catch (err) {
-    if (err instanceof FetcherError) {
-      // Resolve the recovery KIND, never the raw code. A domain 401/403 (carries
-      // a non-JWT code, e.g. OPERATOR_ACCESS_DENIED) resolves to undefined —
-      // onAuthError is NOT fired, so a valid session is never wiped. Codeless
-      // 401/403 → 'logout'; AUTH_JWT_EXPIRED → 'reauth'.
-      if (opts.token) {
-        const kind = resolveAuthErrorKind(
-          getApiErrorCode(err.body),
-          err.status,
-        );
-        if (kind) opts.onAuthError?.(kind);
-      }
-      throw new SurveysApiError({
-        message: err.message,
-        status: err.status,
-        url,
-        body: err.body,
-        cause: err,
-      });
-    }
-    throw err;
-  }
-};
-
-export const surveysGet = <T>(
-  path: string,
-  opts: SurveysFetchOptions = {},
-): Promise<T> => surveysRequest<T>(path, { method: 'GET' }, opts);
-
-export const surveysPost = <T, B = unknown>(
-  path: string,
-  body: B,
-  opts: SurveysFetchOptions = {},
-): Promise<T> =>
-  surveysRequest<T>(path, { method: 'POST', body: JSON.stringify(body) }, opts);
-
-export const surveysDelete = <T = void>(
-  path: string,
-  opts: SurveysFetchOptions = {},
-): Promise<T> => surveysRequest<T>(path, { method: 'DELETE' }, opts);

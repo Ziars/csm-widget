@@ -1,14 +1,10 @@
 export {
   SURVEYS_API_BASE_URL,
   isSurveysApiConfigured,
-  surveysDelete,
-  surveysGet,
-  surveysPost,
 } from './api/surveys-api';
 export { SurveysAuthProvider } from './surveys-auth-provider';
 export { callSurvey, surveyRequest } from './api/survey-client';
 export { operatorKey, parseOperatorKey } from './api/url';
-export { endpoints } from './api/endpoints';
 export {
   SurveysApiError,
   isAuthError,
@@ -16,7 +12,7 @@ export {
   authErrorKindFromCode,
 } from './api/errors';
 export type { AuthErrorKind } from './api/errors';
-export type { OperatorKey, SurveysFetchOptions } from './api/types';
+export type { OperatorKey } from './api/types';
 export type { ApiError, ApiErrorDetail } from './api/api-error';
 export {
   parseApiError,
@@ -26,8 +22,6 @@ export {
 
 export { useOperatorKey } from './hooks/use-operator-key';
 export { useOperatorSurvey } from './hooks/use-operator-survey';
-export { useSurveysQuery } from './hooks/use-surveys-query';
-export { useSurveysMutation } from './hooks/use-surveys-mutation';
 export { useSurveyQuery } from './hooks/use-survey-query';
 export { useSurveyMutation } from './hooks/use-survey-mutation';
 export { usePublicSurvey } from './hooks/use-public-survey';
