@@ -1,4 +1,3 @@
-import { FetcherError } from 'utils/fetcher-error';
 import { type ApiError, parseApiError, getApiErrorCode } from './api-error';
 import { type AuthErrorKind, resolveAuthErrorKind } from './auth-error-kind';
 
@@ -50,10 +49,7 @@ export const authErrorKind = (err: unknown): AuthErrorKind | undefined => {
   const code = getApiErrorCode(
     err instanceof SurveysApiError ? err.apiError : err,
   );
-  const status =
-    err instanceof SurveysApiError || err instanceof FetcherError
-      ? err.status
-      : undefined;
+  const status = err instanceof SurveysApiError ? err.status : undefined;
   return resolveAuthErrorKind(code, status);
 };
 

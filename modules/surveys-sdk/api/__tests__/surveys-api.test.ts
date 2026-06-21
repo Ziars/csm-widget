@@ -6,7 +6,6 @@ jest.mock('consts/external-links', () => ({
   getExternalLinks: () => ({ surveyApi: 'https://default.test' }),
 }));
 
-import { FetcherError } from 'utils/fetcher-error';
 import { isSurveysApiConfigured, SURVEYS_API_BASE_URL } from '../surveys-api';
 import { SurveysApiError, isAuthError, authErrorKind } from '../errors';
 
@@ -48,11 +47,6 @@ describe('isAuthError', () => {
     expect(
       isAuthError(new SurveysApiError({ message: 'x', status: 500, url: 'u' })),
     ).toBe(false);
-  });
-
-  it('matches 401/403 on FetcherError too', () => {
-    expect(isAuthError(new FetcherError('x', 401))).toBe(true);
-    expect(isAuthError(new FetcherError('x', 500))).toBe(false);
   });
 
   it('returns false for non-errors', () => {
