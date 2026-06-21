@@ -4,6 +4,7 @@ import { FC, useCallback } from 'react';
 import { Plural, Stack, WhenLoaded } from 'shared/components';
 import { formatDaysAgo, plural } from 'utils';
 import { useOperatorSurvey } from 'modules/surveys-sdk';
+import type { KeysDto, SummaryDto } from 'modules/surveys-sdk/generated';
 import {
   SurveyButton,
   SurveyItem,
@@ -12,13 +13,16 @@ import {
   Warning,
 } from '../components';
 import { useSurveyContext } from '../surveys-provider';
-import { MAX_DELEGATES, SetupsKeys, Summary } from '../types';
+import { MAX_DELEGATES, SetupsKeys } from '../types';
+import { transformKeysIncoming } from '../survey-setup/transform';
 import { useConfirmEraseModal } from './confirm-erase-modal';
 
 export const SurveysOperatorHome: FC = () => {
-  const { data, isLoading, remove } = useOperatorSurvey<Summary>('summary');
-  const { data: keys, mutate: mutateKeys } =
-    useOperatorSurvey<SetupsKeys>('setups/keys');
+  const { data, isLoading, remove } = useOperatorSurvey<SummaryDto>('summary');
+  const { data: keys, mutate: mutateKeys } = useOperatorSurvey<
+    SetupsKeys,
+    KeysDto
+  >('setups/keys', { transformIncoming: transformKeysIncoming });
   const { delegatedOperators } = useSurveyContext();
 
   const confirmModal = useConfirmEraseModal();
@@ -34,7 +38,7 @@ export const SurveysOperatorHome: FC = () => {
     data?.contacts ||
     data?.experience ||
     data?.howDidYouLearnCsm ||
-    (data?.setups && data.setups.length > 0)
+    (data?.setups && data.setups.items.length > 0)
   );
   const showSetups = !!(keys && (keys.total > 0 || keys.filled > 0));
 
@@ -89,7 +93,7 @@ export const SurveysOperatorHome: FC = () => {
               The number of your keys has decreased. Please update the data.
             </Warning>
           )}
-          {data?.setups.map((setup) => (
+          {data?.setups.items.map((setup) => (
             <SurveyItem
               key={setup.index}
               title={
@@ -148,7 +152,7 @@ export const SurveysOperatorHome: FC = () => {
             <Stack>
               Delegates
               <Text as="span" size="sm" color="secondary">
-                {data?.delegates.length}
+                {data?.delegates.items.length}
               </Text>
             </Stack>
           }

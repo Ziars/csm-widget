@@ -5,7 +5,9 @@ import { Plural, Stack, WhenLoaded } from 'shared/components';
 import { formatDaysAgo } from 'utils';
 import { SurveyItem, SurveyLink, SurveySection, Warning } from '../components';
 import { parseOperatorKey, useOperatorSurvey } from 'modules/surveys-sdk';
+import type { KeysDto } from 'modules/surveys-sdk/generated';
 import { SetupRaw, SetupsKeys } from '../types';
+import { transformKeysIncoming } from '../survey-setup/transform';
 import { DelegatorBackButton } from './back-button';
 
 type DelegatorSetupsProps = {
@@ -18,8 +20,9 @@ export const DelegatorSetups: FC<DelegatorSetupsProps> = ({ operatorId }) => {
   const { data, isLoading } = useOperatorSurvey<SetupRaw[]>('setups', {
     operatorKey,
   });
-  const { data: keys } = useOperatorSurvey<SetupsKeys>('setups/keys', {
+  const { data: keys } = useOperatorSurvey<SetupsKeys, KeysDto>('setups/keys', {
     operatorKey,
+    transformIncoming: transformKeysIncoming,
   });
 
   const showSetups = !!(keys && (keys.total > 0 || keys.filled > 0));

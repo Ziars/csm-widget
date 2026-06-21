@@ -26,7 +26,11 @@ import {
   TOOL_OPTIONS,
   VALIDATOR_CLIENT_OPTIONS,
 } from './options';
-import { transformIncoming, transformOutgoing } from './transform';
+import {
+  transformIncoming,
+  transformKeysIncoming,
+  transformOutgoing,
+} from './transform';
 import { useModalStages } from './use-modal-stages';
 import { useConfirmRemoveModal } from './confirm-remove-modal';
 import { useNavigate } from 'shared/navigate';
@@ -34,6 +38,7 @@ import { PATH } from 'consts/urls';
 import { SurveyButton } from '../components';
 import { Button } from '@lidofinance/lido-ui';
 import { Setup, SetupRaw, SetupsKeys } from '../types';
+import type { KeysDto } from 'modules/surveys-sdk/generated';
 import { TOKENS } from '@lidofinance/lido-csm-sdk';
 import { useSurveysFilled } from 'shared/hooks';
 import { useNodeOperatorId } from 'modules/web3';
@@ -55,8 +60,10 @@ export const SurveySetup: FC<{ id?: string }> = ({ id }) => {
 
   const data = useMemo(() => (id ? filled : undefined), [id, filled]);
 
-  const { data: keys, mutate: mutateKeys } =
-    useOperatorSurvey<SetupsKeys>('setups/keys');
+  const { data: keys, mutate: mutateKeys } = useOperatorSurvey<
+    SetupsKeys,
+    KeysDto
+  >('setups/keys', { transformIncoming: transformKeysIncoming });
 
   const nodeOperatorId = useNodeOperatorId();
   const { refetch } = useSurveysFilled(nodeOperatorId);
@@ -217,7 +224,7 @@ export const SurveySetup: FC<{ id?: string }> = ({ id }) => {
                     What type of servers are your EL and CL nodes running on?
                   </FormTitle>
                   <SelectHookForm
-                    fieldName="clinetsServerType"
+                    fieldName="clientsServerType"
                     options={SERVER_TYPE_OPTIONS}
                     rules={required}
                   />
@@ -288,7 +295,7 @@ export const SurveySetup: FC<{ id?: string }> = ({ id }) => {
                 <Stack direction="column">
                   <FormTitle>What is your MEV-boost min-bid value?</FormTitle>
                   <TokenAmountInputHookForm
-                    fieldName="mevMinBid"
+                    fieldName="mevMinBidWei"
                     label="Min bid"
                     token={TOKENS.eth}
                   />

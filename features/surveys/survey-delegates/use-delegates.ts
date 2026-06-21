@@ -8,6 +8,7 @@ import {
 } from 'modules/surveys-sdk';
 import { useCallback, useMemo } from 'react';
 import invariant from 'tiny-invariant';
+import type { AddDelegateDto } from 'modules/surveys-sdk/generated';
 import { Delegate, DelegatesResponse, MAX_DELEGATES } from '../types';
 
 export const useDelegates = () => {
@@ -40,7 +41,7 @@ export const useDelegates = () => {
     },
   );
 
-  const addMutation = useSurveysMutation<Delegate, Delegate>(
+  const addMutation = useSurveysMutation<Delegate, AddDelegateDto>(
     () => endpoints.delegates(requireKey()),
     {
       mutationKey: ['surveys-delegates-add', operatorKey],

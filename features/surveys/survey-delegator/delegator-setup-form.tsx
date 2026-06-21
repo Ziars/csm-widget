@@ -32,6 +32,7 @@ import {
 } from '../survey-setup/options';
 import {
   transformIncoming,
+  transformKeysIncoming,
   transformOutgoing,
 } from '../survey-setup/transform';
 import { useModalStages } from '../survey-setup/use-modal-stages';
@@ -41,6 +42,7 @@ import { PATH } from 'consts/urls';
 import { SurveyButton } from '../components';
 import { Button } from '@lidofinance/lido-ui';
 import { Setup, SetupRaw, SetupsKeys } from '../types';
+import type { KeysDto } from 'modules/surveys-sdk/generated';
 import { TOKENS } from '@lidofinance/lido-csm-sdk';
 import { DelegatorBackButton } from './back-button';
 
@@ -79,10 +81,13 @@ export const DelegatorSetupForm: FC<DelegatorSetupFormProps> = ({
     [isEditMode, filled],
   );
 
-  const { data: keys, mutate: mutateKeys } = useOperatorSurvey<SetupsKeys>(
-    'setups/keys',
-    { operatorKey },
-  );
+  const { data: keys, mutate: mutateKeys } = useOperatorSurvey<
+    SetupsKeys,
+    KeysDto
+  >('setups/keys', {
+    operatorKey,
+    transformIncoming: transformKeysIncoming,
+  });
 
   const filledWitoutCurrent = Math.max(
     0,
@@ -241,7 +246,7 @@ export const DelegatorSetupForm: FC<DelegatorSetupFormProps> = ({
                     What type of servers are your EL and CL nodes running on?
                   </FormTitle>
                   <SelectHookForm
-                    fieldName="clinetsServerType"
+                    fieldName="clientsServerType"
                     options={SERVER_TYPE_OPTIONS}
                     rules={required}
                   />
@@ -312,7 +317,7 @@ export const DelegatorSetupForm: FC<DelegatorSetupFormProps> = ({
                 <Stack direction="column">
                   <FormTitle>What is your MEV-boost min-bid value?</FormTitle>
                   <TokenAmountInputHookForm
-                    fieldName="mevMinBid"
+                    fieldName="mevMinBidWei"
                     label="Min bid"
                     token={TOKENS.eth}
                   />
