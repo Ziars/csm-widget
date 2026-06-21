@@ -1,5 +1,9 @@
 import { DvtApplyDto, DvtResponseDto, useDvtState } from 'features/dvt/shared';
-import { endpoints, useSurveysMutation } from 'modules/surveys-sdk';
+import {
+  endpoints,
+  isAuthError,
+  useSurveysMutation,
+} from 'modules/surveys-sdk';
 import { useCallback } from 'react';
 import { useFormContext } from 'react-hook-form';
 import type {
@@ -34,7 +38,7 @@ export const useApplyFlowResolver = (
 ): FlowResolver<DvtApplyFormInputType, DvtApplyFormNetworkData, ApplyFlow> => {
   const { txModalStages: stages } = useModalStages();
   const { reset } = useDvtState();
-  const { setError } = useFormContext<DvtApplyFormInputType>();
+  const { setError, getValues } = useFormContext<DvtApplyFormInputType>();
   const mutation = useSurveysMutation<DvtResponseDto, DvtApplyDto>(
     endpoints.dvtApply,
     { mutationKey: ['dvt-apply'] },
@@ -55,12 +59,16 @@ export const useApplyFlowResolver = (
           stages.success();
         } catch (error) {
           window.scrollTo({ top: 0 });
-          const handledInline = applyApiFieldErrors(error, setError);
-          if (!handledInline) stages.failed(error);
+          const handledInline = applyApiFieldErrors(
+            error,
+            setError,
+            Object.keys(getValues()),
+          );
+          if (!handledInline && !isAuthError(error)) stages.failed(error);
           throw error;
         }
       },
     }),
-    [clearPersistedForm, mutation, reset, setError, stages],
+    [clearPersistedForm, getValues, mutation, reset, setError, stages],
   );
 };

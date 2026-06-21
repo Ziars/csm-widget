@@ -47,3 +47,15 @@ export const extractReason = (error: unknown): string => {
   collectReasons(error, 0, seen);
   return [...seen].filter(Boolean).join(' ');
 };
+
+// Ledger-live surfaces wallet rejections as `error.data[0].message`. This is
+// the one error shape that hides a signal in an array element rather than along
+// the `.cause`/`.error` chain, so it gets a small, bounded reader of its own
+// (the first element only — that is where Ledger-live puts it).
+export const extractDataMessage = (error: unknown): string | undefined => {
+  if (!error || typeof error !== 'object') return undefined;
+  const data = (error as Record<string, unknown>).data;
+  if (!Array.isArray(data)) return undefined;
+  const first = data[0] as { message?: unknown } | undefined;
+  return typeof first?.message === 'string' ? first.message : undefined;
+};

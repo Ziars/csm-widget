@@ -12,6 +12,7 @@ import { standardFetcher } from 'utils/standard-fetcher';
 import { endpoints } from './endpoints';
 import { SurveysApiError } from './errors';
 import { getApiErrorCode } from './api-error';
+import { resolveAuthErrorKind } from './auth-error-kind';
 import type { SurveysFetchOptions } from './types';
 import { appendQuery, joinUrl } from './url';
 
@@ -54,8 +55,16 @@ const surveysRequest = async <T>(
     });
   } catch (err) {
     if (err instanceof FetcherError) {
-      if (opts.token && (err.status === 401 || err.status === 403)) {
-        opts.onAuthError?.(getApiErrorCode(err.body));
+      // Resolve the recovery KIND, never the raw code. A domain 401/403 (carries
+      // a non-JWT code, e.g. OPERATOR_ACCESS_DENIED) resolves to undefined —
+      // onAuthError is NOT fired, so a valid session is never wiped. Codeless
+      // 401/403 → 'logout'; AUTH_JWT_EXPIRED → 'reauth'.
+      if (opts.token) {
+        const kind = resolveAuthErrorKind(
+          getApiErrorCode(err.body),
+          err.status,
+        );
+        if (kind) opts.onAuthError?.(kind);
       }
       throw new SurveysApiError({
         message: err.message,

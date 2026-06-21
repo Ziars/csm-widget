@@ -3,11 +3,10 @@ import { STRATEGY_LAZY } from 'consts';
 import { useSiweAuth } from 'modules/siwe';
 import { useCallback, useMemo } from 'react';
 import invariant from 'tiny-invariant';
-import { authErrorKindFromCode } from '../api/errors';
 import { surveysDelete, surveysGet, surveysPost } from '../api/surveys-api';
 import type { OperatorKey } from '../api/types';
 import { useOperatorKey } from './use-operator-key';
-import { surveysKeys } from './query-keys';
+import { surveysKeys, withAuthToken } from './query-keys';
 
 type UseOperatorSurveyOptions<T, R> = {
   operatorKey?: OperatorKey;
@@ -25,24 +24,22 @@ export const useOperatorSurvey = <T, R = T>(
   const queryClient = useQueryClient();
   const connectedKey = useOperatorKey();
   const effectiveKey = opts.operatorKey ?? connectedKey;
-  const onAuthError = useCallback(
-    (code?: string) => handleAuthError(authErrorKindFromCode(code)),
-    [handleAuthError],
-  );
+  // surveysRequest now resolves the recovery kind itself and passes it straight
+  // through; handleAuthError already takes a kind, so no adapter is needed.
+  const onAuthError = handleAuthError;
 
   const url = effectiveKey ? `${effectiveKey}/${path}` : undefined;
 
-  // Append the token as the LAST key segment so a re-auth (AUTH_JWT_EXPIRED →
-  // signIn sets a new token VALUE, same key/path) produces a new key and React
-  // Query refetches — there is no refresh endpoint to retry the errored query in
-  // place. Trailing position preserves prefix-based invalidation (summary /
-  // operator invalidations by the authPath prefix still match).
-  const queryKey = useMemo<readonly unknown[]>(() => {
-    const base = effectiveKey
-      ? surveysKeys.path(effectiveKey, path)
-      : surveysKeys.pending(path);
-    return token ? [...base, token] : base;
-  }, [effectiveKey, path, token]);
+  const queryKey = useMemo<readonly unknown[]>(
+    () =>
+      withAuthToken(
+        effectiveKey
+          ? surveysKeys.path(effectiveKey, path)
+          : surveysKeys.pending(path),
+        token,
+      ),
+    [effectiveKey, path, token],
+  );
 
   const { transformIncoming, transformOutgoing, invalidateOnMutate } = opts;
 

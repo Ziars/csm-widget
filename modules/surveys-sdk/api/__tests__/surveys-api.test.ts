@@ -134,7 +134,7 @@ describe('surveys-api', () => {
     ).toBeUndefined();
   });
 
-  it('invokes onAuthError on 401 then throws SurveysApiError', async () => {
+  it('invokes onAuthError with logout on codeless 401 then throws SurveysApiError', async () => {
     (global as unknown as { fetch: jest.Mock }).fetch = mockFetch(401, {
       message: 'unauthorized',
     });
@@ -144,10 +144,10 @@ describe('surveys-api', () => {
       surveysGet('me', { token: 'tok', onAuthError }),
     ).rejects.toBeInstanceOf(SurveysApiError);
     expect(onAuthError).toHaveBeenCalledTimes(1);
-    expect(onAuthError).toHaveBeenCalledWith(undefined);
+    expect(onAuthError).toHaveBeenCalledWith('logout');
   });
 
-  it('forwards the envelope code to onAuthError when body has code', async () => {
+  it('resolves AUTH_JWT_EXPIRED to reauth for onAuthError', async () => {
     (global as unknown as { fetch: jest.Mock }).fetch = mockFetch(401, {
       code: 'AUTH_JWT_EXPIRED',
       message: 'Token expired',
@@ -157,10 +157,10 @@ describe('surveys-api', () => {
     await expect(
       surveysGet('me', { token: 'tok', onAuthError }),
     ).rejects.toBeInstanceOf(SurveysApiError);
-    expect(onAuthError).toHaveBeenCalledWith('AUTH_JWT_EXPIRED');
+    expect(onAuthError).toHaveBeenCalledWith('reauth');
   });
 
-  it('invokes onAuthError on 403', async () => {
+  it('invokes onAuthError with logout on codeless 403', async () => {
     (global as unknown as { fetch: jest.Mock }).fetch = mockFetch(403, {});
     const onAuthError = jest.fn();
 
@@ -168,6 +168,20 @@ describe('surveys-api', () => {
       surveysGet('me', { token: 'tok', onAuthError }),
     ).rejects.toBeInstanceOf(SurveysApiError);
     expect(onAuthError).toHaveBeenCalledTimes(1);
+    expect(onAuthError).toHaveBeenCalledWith('logout');
+  });
+
+  it('does not invoke onAuthError on a domain 403 (does not wipe the session)', async () => {
+    (global as unknown as { fetch: jest.Mock }).fetch = mockFetch(403, {
+      code: 'OPERATOR_ACCESS_DENIED',
+      message: 'You are not allowed to access this operator',
+    });
+    const onAuthError = jest.fn();
+
+    await expect(
+      surveysGet('csm-1/contacts', { token: 'tok', onAuthError }),
+    ).rejects.toBeInstanceOf(SurveysApiError);
+    expect(onAuthError).not.toHaveBeenCalled();
   });
 
   it('does not invoke onAuthError on non-auth errors', async () => {
@@ -270,5 +284,11 @@ describe('authErrorKind', () => {
         new SurveysApiError({ message: 'x', status: 500, url: 'u' }),
       ),
     ).toBeUndefined();
+  });
+
+  it('returns undefined for a domain 403 carrying a non-JWT code', () => {
+    const err = makeEnvelopeError('OPERATOR_ACCESS_DENIED', 403);
+    expect(authErrorKind(err)).toBeUndefined();
+    expect(isAuthError(err)).toBe(false);
   });
 });

@@ -1,5 +1,15 @@
 import { FetcherError } from 'utils/fetcher-error';
 import { type ApiError, parseApiError, getApiErrorCode } from './api-error';
+import { type AuthErrorKind, resolveAuthErrorKind } from './auth-error-kind';
+
+// Re-export the shared auth vocabulary so existing barrel importers keep
+// resolving it through errors.ts. The single source of truth is
+// ./auth-error-kind (a dependency-free leaf shared with modules/siwe).
+export {
+  type AuthErrorKind,
+  authErrorKindFromCode,
+  resolveAuthErrorKind,
+} from './auth-error-kind';
 
 export class SurveysApiError extends Error {
   readonly status: number;
@@ -33,40 +43,18 @@ export class SurveysApiError extends Error {
   }
 }
 
-// Three JWT auth outcomes the widget treats differently (see api guide):
-//   'reauth'  → AUTH_JWT_EXPIRED: re-run signin and retry
-//   'logout'  → AUTH_JWT_INVALID / AUTH_JWT_MISSING: clear token, no retry
-//   undefined → not an auth error
-export type AuthErrorKind = 'reauth' | 'logout';
-
-// Classify a raw API error code string to an auth recovery kind.
-// This is the single authoritative mapping between server codes and widget
-// actions. Called by authErrorKind (full error object) and by the surveys hooks
-// (which receive only the code string via onAuthError).
-export const authErrorKindFromCode = (
-  code?: string,
-): AuthErrorKind | undefined => {
-  if (code === 'AUTH_JWT_EXPIRED') return 'reauth';
-  if (code === 'AUTH_JWT_INVALID' || code === 'AUTH_JWT_MISSING')
-    return 'logout';
-  return undefined;
-};
-
+// Classify a full error object to an auth recovery kind. Reads the envelope
+// code first, falling back to the HTTP status only for codeless 401/403 — the
+// exact code-first policy encoded in resolveAuthErrorKind.
 export const authErrorKind = (err: unknown): AuthErrorKind | undefined => {
   const code = getApiErrorCode(
     err instanceof SurveysApiError ? err.apiError : err,
   );
-  const fromCode = authErrorKindFromCode(code);
-  if (fromCode !== undefined) return fromCode;
-  // Fallback for endpoints that 401/403 without a code (defensive: hard logout).
-  if (
-    err instanceof SurveysApiError &&
-    (err.status === 401 || err.status === 403)
-  )
-    return 'logout';
-  if (err instanceof FetcherError && (err.status === 401 || err.status === 403))
-    return 'logout';
-  return undefined;
+  const status =
+    err instanceof SurveysApiError || err instanceof FetcherError
+      ? err.status
+      : undefined;
+  return resolveAuthErrorKind(code, status);
 };
 
 export const isAuthError = (err: unknown): boolean =>

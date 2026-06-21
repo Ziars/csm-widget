@@ -7,7 +7,7 @@ import {
   SubmitButtonHookForm,
   TextInputHookForm,
 } from 'shared/hook-form/controls';
-import { useOperatorSurvey } from 'modules/surveys-sdk';
+import { isAuthError, useOperatorSurvey } from 'modules/surveys-sdk';
 import { HowDidYouLearnCsm } from '../types';
 import { useModalStages } from './use-modal-stages';
 import { sources } from './sources';
@@ -34,7 +34,7 @@ export const SurveyHowDidYouLearnCsm: FC = () => {
         trackMatomoFormEvent('surveyLearnCsm', 'success');
         modals.success();
       } catch (e) {
-        modals.failed(e);
+        if (!isAuthError(e)) modals.failed(e);
       }
     },
     [modals, mutate],

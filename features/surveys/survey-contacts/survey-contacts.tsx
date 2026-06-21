@@ -9,7 +9,7 @@ import {
   TextInputHookForm,
 } from 'shared/hook-form/controls';
 import { useNavigate } from 'shared/navigate';
-import { useOperatorSurvey } from 'modules/surveys-sdk';
+import { isAuthError, useOperatorSurvey } from 'modules/surveys-sdk';
 import { SurveyButton } from '../components';
 import { useConfirmRemoveModal } from './confirm-remove-modal';
 import { useModalStages } from './use-modal-stages';
@@ -39,7 +39,7 @@ export const SurveyContacts: FC = () => {
         trackMatomoFormEvent('surveyContacts', 'success');
         modals.success();
       } catch (e) {
-        modals.failed(e);
+        if (!isAuthError(e)) modals.failed(e);
       }
     },
     [modals, mutate],
@@ -53,7 +53,7 @@ export const SurveyContacts: FC = () => {
         void navigate(PATH.SURVEYS);
         modals.successRemove();
       } catch (e) {
-        modals.failed(e);
+        if (!isAuthError(e)) modals.failed(e);
       }
     }
   }, [confirmRemove, modals, navigate, remove]);

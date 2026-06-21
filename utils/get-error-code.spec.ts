@@ -44,8 +44,61 @@ describe('classifyErrorCode (SDK typed path)', () => {
     expect(classifyErrorCode(e)).toBe(ErrorCode.LIMIT_REACHED);
   });
 
+  it('does NOT match INVALID_SIGNATURE inside INVALID_SIGNATURE_LENGTH (word boundary)', () => {
+    const e = sdk(ERROR_CODE.EXECUTION_REVERTED, {
+      cause: { reason: 'execution reverted: INVALID_SIGNATURE_LENGTH' },
+    });
+    // Longer token must NOT be misclassified as INVALID_SIGNATURE; it stays in
+    // the generic revert bucket.
+    expect(classifyErrorCode(e)).toBe(ErrorCode.EXECUTION_REVERTED);
+  });
+
   it('falls back to SOMETHING_WRONG for a plain unknown error', () => {
     expect(classifyErrorCode({ foo: 'bar' })).toBe(ErrorCode.SOMETHING_WRONG);
+  });
+});
+
+describe('classifyErrorCode (wallet-rejection path the SDK cannot classify)', () => {
+  it('maps Safe-app -32000 + "User rejected transaction" to DENIED_SIG', () => {
+    expect(
+      classifyErrorCode({ code: -32000, message: 'User rejected transaction' }),
+    ).toBe(ErrorCode.DENIED_SIG);
+  });
+
+  it('does NOT treat a bare -32000 (no rejection message) as DENIED_SIG', () => {
+    expect(classifyErrorCode({ code: -32000, message: 'Internal error' })).toBe(
+      ErrorCode.SOMETHING_WRONG,
+    );
+  });
+
+  it('maps numeric code 4001 to DENIED_SIG', () => {
+    expect(classifyErrorCode({ code: 4001 })).toBe(ErrorCode.DENIED_SIG);
+  });
+
+  it('maps numeric code 200001 to DENIED_SIG', () => {
+    expect(classifyErrorCode({ code: 200001 })).toBe(ErrorCode.DENIED_SIG);
+  });
+
+  it('maps string code ACTION_REJECTED to DENIED_SIG', () => {
+    expect(classifyErrorCode({ code: 'ACTION_REJECTED' })).toBe(
+      ErrorCode.DENIED_SIG,
+    );
+  });
+
+  it('maps a rejection message substring to DENIED_SIG', () => {
+    expect(
+      classifyErrorCode({
+        message: 'MetaMask Tx Signature: User denied message signature.',
+      }),
+    ).toBe(ErrorCode.DENIED_SIG);
+  });
+
+  it('maps a Ledger-live data[0].message rejection to DENIED_SIG', () => {
+    expect(
+      classifyErrorCode({
+        data: [{ message: 'Transaction rejected by the user' }],
+      }),
+    ).toBe(ErrorCode.DENIED_SIG);
   });
 });
 
@@ -134,6 +187,20 @@ describe('classifyErrorCode (SurveysApiError path)', () => {
       classifyErrorCode(
         surveyError(422, { code: 'MEMBERS_DUPLICATE_ADDRESS' }),
       ),
+    ).toBe(ErrorCode.SOMETHING_WRONG);
+  });
+
+  it('maps a CODED 403 (authorization, not session) to SOMETHING_WRONG', () => {
+    // OPERATOR_ACCESS_DENIED is an authorization failure that carries a domain
+    // code — it must NOT become SESSION_EXPIRED; its domain copy shows instead.
+    expect(
+      classifyErrorCode(surveyError(403, { code: 'OPERATOR_ACCESS_DENIED' })),
+    ).toBe(ErrorCode.SOMETHING_WRONG);
+  });
+
+  it('maps a CODED 401 (non-auth domain code) to SOMETHING_WRONG', () => {
+    expect(
+      classifyErrorCode(surveyError(401, { code: 'OPERATOR_NOT_DELEGATE' })),
     ).toBe(ErrorCode.SOMETHING_WRONG);
   });
 });

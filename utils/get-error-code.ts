@@ -1,31 +1,18 @@
 import { SDKError, ERROR_CODE, classifyError } from '@lidofinance/lido-csm-sdk';
+import { resolveAuthErrorKind } from 'modules/surveys-sdk/api/auth-error-kind';
 import {
   getDecodedRevert,
   trackUnmappedContractError,
 } from './contract-errors';
 import { extractErrorMessage } from './extract-error-message';
-import { extractReason, findInErrorTree } from './error-tree';
-import { FetcherError } from './fetcher-error';
 import {
-  isSurveysApiError,
-  type SurveysApiErrorLike,
-} from './surveys-api-guard';
+  extractReason,
+  extractDataMessage,
+  findInErrorTree,
+} from './error-tree';
+import { FetcherError } from './fetcher-error';
+import { isSurveysApiError } from './surveys-api-guard';
 import { trackMatomoError } from './track-matomo-event';
-
-// Classify the JWT auth kind from a SurveysApiError-like object.
-// Mirrors authErrorKindFromCode from modules/surveys-sdk/api/errors.ts
-// (see authErrorKindFromCode lines 46-53, authErrorKind lines 55-70).
-// Kept structural (no import) to avoid Next.js runtime in Jest.
-const surveyAuthKind = (
-  err: SurveysApiErrorLike,
-): 'reauth' | 'logout' | undefined => {
-  const code = err.apiError?.code ?? err.code;
-  if (code === 'AUTH_JWT_EXPIRED') return 'reauth';
-  if (code === 'AUTH_JWT_INVALID' || code === 'AUTH_JWT_MISSING')
-    return 'logout';
-  if (err.status === 401 || err.status === 403) return 'logout';
-  return undefined;
-};
 
 // Widget UX taxonomy: what affordance/copy to show. Derived from the SDK's
 // classification (ERROR_CODE) — NOT a duplicate of it. Includes widget-only
@@ -83,6 +70,12 @@ const REASON_REFINABLE = new Set<ErrorCode>([
   ErrorCode.TRANSACTION_REVERTED,
 ]);
 
+// These three Lido `require`-strings carry NO ABI selector, so they never reach
+// `decodedRevert` and can only be recovered by reading the revert text — that
+// is why string-matching is justified here (unlike custom errors, which are
+// typed via decodedRevert.name). Matched on WORD BOUNDARIES so a longer token
+// (e.g. INVALID_SIGNATURE_LENGTH) is NOT mistaken for INVALID_SIGNATURE — `_`
+// is a word char, so `\bINVALID_SIGNATURE\b` will not match inside it.
 const REASON_RULES: { match: string; code: ErrorCode }[] = [
   { match: 'STAKE_LIMIT', code: ErrorCode.LIMIT_REACHED },
   { match: 'INVALID_SIGNATURE', code: ErrorCode.INVALID_SIGNATURE },
@@ -91,7 +84,56 @@ const REASON_RULES: { match: string; code: ErrorCode }[] = [
 
 const matchReason = (error: unknown): ErrorCode | undefined => {
   const reason = extractReason(error);
-  return REASON_RULES.find((rule) => reason.includes(rule.match))?.code;
+  return REASON_RULES.find((rule) =>
+    new RegExp(`\\b${rule.match}\\b`).test(reason),
+  )?.code;
+};
+
+// Plain-object wallet rejections the SDK can't classify. The SDK only inspects
+// `viem.BaseError` instances (USER_REJECTED via `instanceof
+// UserRejectedRequestError`); Safe-app, generic injected, and Ledger-live
+// rejections reach us as plain objects and would otherwise fall to
+// SOMETHING_WRONG and log as noise. Widget-owned, runs early. Deliberately
+// CONSERVATIVE: only rejection-specific signals match, so a genuine revert is
+// never misread as a user rejection.
+const detectUserRejection = (error: unknown): boolean => {
+  // numeric/string rejection codes anywhere in the tree:
+  //   4001 / 200001 (EIP-1193 + injected variants), 'ACTION_REJECTED' (ethers)
+  const byCode = findInErrorTree(error, (node) => {
+    const code = (node as Record<string, unknown>)?.code;
+    if (code === 4001 || code === 200001) return true;
+    if (typeof code === 'string' && code.toUpperCase() === 'ACTION_REJECTED')
+      return true;
+    // Safe-app: code -32000 ONLY when the message confirms a user rejection
+    // (-32000 alone is a generic RPC error, not a rejection).
+    return (
+      code === -32000 &&
+      (node as Record<string, unknown>)?.message === 'User rejected transaction'
+    );
+  });
+  if (byCode) return true;
+
+  // message substrings (lowercased) — wallet-specific rejection phrasings.
+  const REJECTION_PHRASES = [
+    'denied message signature',
+    'transaction was rejected',
+    'rejected the transaction',
+    'rejected the request',
+    'reject this request',
+    'rejected methods',
+    'transaction declined',
+  ];
+  const byMessage = findInErrorTree(error, (node) => {
+    const message = (node as Record<string, unknown>)?.message;
+    if (typeof message !== 'string') return false;
+    const lower = message.toLowerCase();
+    return REJECTION_PHRASES.some((phrase) => lower.includes(phrase));
+  });
+  if (byMessage) return true;
+
+  // Ledger-live: rejection hidden in error.data[0].message.
+  const dataMessage = extractDataMessage(error);
+  return !!dataMessage && dataMessage.toLowerCase().includes('rejected');
 };
 
 // Ledger quirks the SDK does not classify. Version-coupled, so detection lives
@@ -113,7 +155,13 @@ const detectVendor = (error: unknown): ErrorCode | undefined => {
 // before falling back to HTTP status (FetcherError).
 const classifyApiError = (error: unknown): ErrorCode | undefined => {
   if (isSurveysApiError(error)) {
-    const kind = surveyAuthKind(error);
+    // Code-first auth resolution (shared with siwe/surveys-sdk): a CODELESS
+    // 401/403 is a session failure; a coded domain 401/403 (e.g.
+    // OPERATOR_ACCESS_DENIED) is NOT — it falls through to its domain copy.
+    const kind = resolveAuthErrorKind(
+      error.apiError?.code ?? error.code,
+      error.status,
+    );
     if (kind) return ErrorCode.SESSION_EXPIRED;
     if (error.status === 429) return ErrorCode.TOO_MANY_REQUESTS;
     if (error.status >= 500) return ErrorCode.SERVER_ERROR;
@@ -131,16 +179,23 @@ const classifyApiError = (error: unknown): ErrorCode | undefined => {
   return undefined; // other 4xx: handled by domain copy / fallback
 };
 
-// Pure classification — no logging. Order: vendor (Ledger) → API → SDK typed →
-// reason special-case → fallback.
-export const classifyErrorCode = (error: unknown): ErrorCode => {
+// Pure classification — no logging. Order: vendor (Ledger) → wallet rejection
+// (widget-owned) → API → SDK typed → reason special-case → fallback. The vendor
+// and wallet-rejection stages run BEFORE the SDK because the SDK cannot
+// classify these plain-object shapes. `decoded` may be passed pre-computed so
+// the abi decode runs only once per error (see resolveError).
+export const classifyErrorCode = (
+  error: unknown,
+  decoded = getDecodedRevert(error),
+): ErrorCode => {
   const vendor = detectVendor(error);
   if (vendor) return vendor;
+
+  if (detectUserRejection(error)) return ErrorCode.DENIED_SIG;
 
   const api = classifyApiError(error);
   if (api) return api;
 
-  const decoded = getDecodedRevert(error);
   // When decodedRevert is present, classifyError returns CONTRACT_REVERT
   // unconditionally — prefer that over error.code which may be UNKNOWN_ERROR
   // (set by SDKError constructor when no explicit code is provided).
@@ -171,17 +226,25 @@ const BENIGN_LOG_CODES = new Set<ErrorCode>([
   ErrorCode.NETWORK_ERROR,
 ]);
 
-export const getErrorCode = (error: unknown): ErrorCode => {
-  const code = classifyErrorCode(error);
+export const getErrorCode = (
+  error: unknown,
+  decoded = getDecodedRevert(error),
+): ErrorCode => {
+  const code = classifyErrorCode(error, decoded);
 
-  const log = BENIGN_LOG_CODES.has(code) ? console.debug : console.error;
+  // Serialize defensively: viem errors carry BigInt, which JSON.stringify
+  // throws on. The original `error` object must ALWAYS reach the log regardless
+  // of whether the string form could be produced — the throw must not drop it.
+  let errorString: string | undefined;
   try {
-    log('TX_ERROR:', { code, error, error_string: JSON.stringify(error) });
-  } catch (e) {
-    log('TX_ERROR:', code, e);
+    errorString = JSON.stringify(error);
+  } catch {
+    errorString = undefined;
   }
+  const log = BENIGN_LOG_CODES.has(code) ? console.debug : console.error;
+  log('TX_ERROR:', { code, error, error_string: errorString });
 
   trackMatomoError(`${extractErrorMessage(error)}`, code);
-  trackUnmappedContractError(error);
+  trackUnmappedContractError(error, decoded);
   return code;
 };

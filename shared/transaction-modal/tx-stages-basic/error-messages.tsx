@@ -108,8 +108,3 @@ export const ERROR_META: Record<ErrorCode, ErrorMeta> = {
     retryable: true,
   },
 };
-
-// Back-compat: the static copy map derived from ERROR_META.
-export const ErrorMessages: Record<ErrorCode, ReactNode> = Object.fromEntries(
-  Object.entries(ERROR_META).map(([code, meta]) => [code, meta.message]),
-) as Record<ErrorCode, ReactNode>;

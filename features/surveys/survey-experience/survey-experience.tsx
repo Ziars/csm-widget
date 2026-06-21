@@ -8,7 +8,7 @@ import {
   SubmitButtonHookForm,
   TextInputHookForm,
 } from 'shared/hook-form/controls';
-import { useOperatorSurvey } from 'modules/surveys-sdk';
+import { isAuthError, useOperatorSurvey } from 'modules/surveys-sdk';
 import { Experience } from '../types';
 import {
   ExperienceForm,
@@ -43,7 +43,7 @@ export const SurveyExperience: FC = () => {
         trackMatomoFormEvent('surveyExperience', 'success');
         modals.success();
       } catch (e) {
-        modals.failed(e);
+        if (!isAuthError(e)) modals.failed(e);
       }
     },
     [modals, mutate],

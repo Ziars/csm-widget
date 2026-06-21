@@ -15,7 +15,11 @@ import {
   SubmitButtonHookForm,
   TokenAmountInputHookForm,
 } from 'shared/hook-form/controls';
-import { parseOperatorKey, useOperatorSurvey } from 'modules/surveys-sdk';
+import {
+  isAuthError,
+  parseOperatorKey,
+  useOperatorSurvey,
+} from 'modules/surveys-sdk';
 import {
   CL_CLIENT_OPTIONS,
   COUNTRY_OPTIONS,
@@ -118,7 +122,7 @@ export const DelegatorSetupForm: FC<DelegatorSetupFormProps> = ({
         trackMatomoFormEvent('surveyDelegatorSetup', 'success');
         modals.success();
       } catch (e) {
-        modals.failed(e);
+        if (!isAuthError(e)) modals.failed(e);
       }
     },
     [modals, mutate, mutateKeys, isEditMode, navigate, operatorId],
@@ -133,7 +137,7 @@ export const DelegatorSetupForm: FC<DelegatorSetupFormProps> = ({
         void navigate(`${PATH.SURVEYS_DELEGATOR}/${operatorId}` as PATH);
         modals.successRemove();
       } catch (e) {
-        modals.failed(e);
+        if (!isAuthError(e)) modals.failed(e);
       }
     }
   }, [confirmRemove, modals, mutateKeys, navigate, remove, operatorId]);

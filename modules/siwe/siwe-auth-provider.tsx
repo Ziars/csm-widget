@@ -100,10 +100,13 @@ export const SiweAuthProvider: FC<PropsWithChildren<SiweAuthProviderProps>> = ({
         void signIn().finally(() => {
           isSigningInRef.current = false;
         });
-        return;
+      } else if (kind === 'logout') {
+        // Tampered / missing session: clear the token, no retry.
+        logout();
       }
-      // 'logout' or undefined (unexpected code): clear the token, no retry.
-      logout();
+      // undefined is a no-op: callers now resolve the kind upstream and only
+      // invoke this on a genuine session failure. A domain 401/403 (e.g.
+      // OPERATOR_ACCESS_DENIED) never reaches here and must not wipe the token.
     },
     [signIn, logout],
   );

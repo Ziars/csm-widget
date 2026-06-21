@@ -39,8 +39,10 @@ it('resolves contract copy from decodedRevert for CONTRACT_ERROR', () => {
 });
 
 it('returns undefined description when SOMETHING_WRONG error has no message', () => {
-  // Plain object with no message/reason/error → extractErrorMessage returns undefined
-  const { description } = resolveError({ code: 4001 });
+  // Plain object with no recognizable code/message → SOMETHING_WRONG, and
+  // extractErrorMessage returns undefined, so there is no description.
+  const { code, description } = resolveError({ foo: 'bar' });
+  expect(code).toBe(ErrorCode.SOMETHING_WRONG);
   expect(description).toBeUndefined();
 });
 

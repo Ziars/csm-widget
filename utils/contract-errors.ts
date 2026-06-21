@@ -122,17 +122,24 @@ export const getDecodedRevert = (error: unknown): DecodedRevert | undefined =>
   error instanceof SDKError ? error.decodedRevert : decodeRevertData(error);
 
 // Friendly copy for a decoded contract error, or undefined when there is no
-// decodable revert or the name is intentionally unmapped.
-export const getContractErrorCopy = (error: unknown): string | undefined => {
-  const decoded = getDecodedRevert(error);
+// decodable revert or the name is intentionally unmapped. Accepts a pre-decoded
+// revert so the abi decode runs ONCE per error (see resolveError); decodes
+// internally when called without it.
+export const getContractErrorCopy = (
+  error: unknown,
+  decoded = getDecodedRevert(error),
+): string | undefined => {
   return decoded ? CONTRACT_ERROR_MESSAGES[decoded.name] : undefined;
 };
 
 // Drift telemetry: a real, decodable revert with no friendly copy yet. Surfaces
 // the raw name to analytics so the dictionary can be extended (compile-time
 // typing already prevents typos; this catches *new* operator-reachable errors).
-export const trackUnmappedContractError = (error: unknown): void => {
-  const decoded = getDecodedRevert(error);
+// Accepts a pre-decoded revert to avoid re-decoding (see resolveError).
+export const trackUnmappedContractError = (
+  error: unknown,
+  decoded = getDecodedRevert(error),
+): void => {
   if (decoded && !(decoded.name in CONTRACT_ERROR_MESSAGES)) {
     trackMatomoError(decoded.name, 'UNMAPPED_CONTRACT_ERROR');
   }

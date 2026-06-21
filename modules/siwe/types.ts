@@ -16,9 +16,11 @@ export type SiweSigninResponse = {
   token_type: string;
 };
 
-// Mirrors surveys-sdk AuthErrorKind — kept local to avoid a circular import
-// (surveys-sdk → siwe → surveys-sdk). Both definitions must stay in sync.
-export type SiweAuthErrorKind = 'reauth' | 'logout';
+// Single source of truth lives in the dependency-free surveys-sdk leaf, so this
+// alias can import it directly without risking a circular import.
+import type { AuthErrorKind } from 'modules/surveys-sdk/api/auth-error-kind';
+
+export type SiweAuthErrorKind = AuthErrorKind;
 
 export type SiweAuthContextType = {
   token?: string;

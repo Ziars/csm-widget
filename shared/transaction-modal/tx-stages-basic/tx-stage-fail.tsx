@@ -5,7 +5,7 @@ import { useModalRetry } from 'shared/transaction-modal/transaction-modal';
 import { ErrorCode } from 'utils';
 import { StageIconFail } from './icons';
 import { LoaderWrapper, RetryButtonStyled } from './styles';
-import { ERROR_META, ErrorMessages } from './error-messages';
+import { ERROR_META } from './error-messages';
 
 type TxStageFailProps = {
   code?: ErrorCode;
@@ -32,7 +32,7 @@ export const TxStageFail: FC<TxStageFailProps> = ({
     <TransactionModalContent
       title={title}
       icon={<StageIconFail />}
-      description={error ?? ErrorMessages[code]}
+      description={error ?? meta.message}
       footerHint={
         showAction &&
         (!isLoading ? (

@@ -15,7 +15,7 @@ import {
   SubmitButtonHookForm,
   TokenAmountInputHookForm,
 } from 'shared/hook-form/controls';
-import { useOperatorSurvey } from 'modules/surveys-sdk';
+import { isAuthError, useOperatorSurvey } from 'modules/surveys-sdk';
 import {
   CL_CLIENT_OPTIONS,
   COUNTRY_OPTIONS,
@@ -98,7 +98,7 @@ export const SurveySetup: FC<{ id?: string }> = ({ id }) => {
         trackMatomoFormEvent('surveySetup', 'success');
         modals.success();
       } catch (e) {
-        modals.failed(e);
+        if (!isAuthError(e)) modals.failed(e);
       }
     },
     [modals, mutate, mutateKeys, refetch, id, navigate],
@@ -113,7 +113,7 @@ export const SurveySetup: FC<{ id?: string }> = ({ id }) => {
         void navigate(PATH.SURVEYS);
         modals.successRemove();
       } catch (e) {
-        modals.failed(e);
+        if (!isAuthError(e)) modals.failed(e);
       }
     }
   }, [confirmRemove, modals, mutateKeys, navigate, remove]);
