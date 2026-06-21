@@ -21,7 +21,7 @@
     "test:csm:e2e": "playwright test --config=./tests/csm-widget/playwright.config.ts",
     "test:ui": "playwright test --ui",
     "survey:codegen": "openapi-ts",
-    "survey:openapi:pull": "curl -fsSL \"${SURVEYS_OPENAPI_URL:-http://localhost:3003/api-json}\" -o modules/surveys-sdk/openapi/survey-api.json.tmp && mv modules/surveys-sdk/openapi/survey-api.json.tmp modules/surveys-sdk/openapi/survey-api.json"
+    "survey:openapi:pull": "node scripts/pull-survey-openapi.mjs"
   },
   "dependencies": {
     "@base-org/account": "^2.5.1",
